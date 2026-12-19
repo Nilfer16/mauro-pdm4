@@ -48,26 +48,29 @@ const pasos = [
 </section>
 
 <style>
-  .miedo { position: relative; padding-block: calc(96px + 4vw) 88px; overflow: hidden; }
-  .miedo__grid { display: grid; gap: 40px; }
-  .miedo__intro { margin: 0 0 30px; font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 600; line-height: 1.35; max-width: 36ch; }
-  .miedo__pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+  .miedo { position: relative; padding-block: calc(72px + 3vw) 40px; overflow: hidden; }
+  .miedo__grid { display: grid; gap: 32px; }
+  .miedo__intro { margin: 0 0 24px; font-size: clamp(1.2rem, 3vw, 1.45rem); font-weight: 600; line-height: 1.35; max-width: 36ch; }
+  .miedo__pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
   .miedo__pasos li { border-left: 3px solid var(--rojo); padding-left: 18px; }
   .miedo__quien { display: block; font-size: 1rem; font-weight: 800; color: var(--rojo); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .03em; }
-  .miedo__pasos q { display: block; font-family: var(--f-display); font-weight: 900; font-size: clamp(2rem, 6.4vw, 3.4rem); line-height: .95; text-transform: uppercase; quotes: '«' '»'; }
+  .miedo__pasos q { display: block; font-family: var(--f-display); font-weight: 900; font-size: clamp(1.75rem, 6.6vw, 2.5rem); line-height: .98; text-transform: uppercase; quotes: '«' '»'; }
   .miedo__fuente { display: inline-block; margin-top: 8px; padding-block: 6px; font-size: 1rem; color: var(--gris); }
-  .miedo__foto { margin: 0; max-width: 480px; }
-  .miedo__foto :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; clip-path: polygon(0 0, 100% 0, 100% 88%, 82% 100%, 0 100%); }
+  .miedo__foto { margin: 0; max-width: 420px; }
+  .miedo__foto :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; clip-path: polygon(0 0, 100% 0, 100% 88%, 82% 100%, 0 100%); }
   .miedo__foto figcaption { margin-top: 10px; font-size: 1rem; color: var(--gris); }
 
-  .miedo__golpe { margin: 72px 0 0; }
+  .miedo__golpe { margin: 52px 0 0; }
   .miedo__venda { margin: 0 -8vw; padding: 14px 10vw; rotate: -3deg; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
-  .miedo__venda p { margin: 0; font-size: clamp(3.4rem, 14vw, 10rem); line-height: 1; color: var(--rojo-tinta); white-space: nowrap; text-align: center; }
-  .miedo__golpe figcaption { margin-top: calc(22px + 3vw); font-size: 1rem; color: var(--gris); }
+  .miedo__venda p { margin: 0; font-size: clamp(3rem, 12vw, 6.5rem); line-height: 1; color: var(--rojo-tinta); white-space: nowrap; text-align: center; }
+  .miedo__golpe figcaption { margin-top: calc(18px + 2vw); font-size: 1rem; color: var(--gris); }
 
   /* En celular, el margen de abajo sumado al de arriba de Cara a cara parecía un hueco vacío. */
   @media (max-width: 959px) { .miedo { padding-bottom: 36px; } }
   @media (min-width: 960px) {
-    .miedo__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; gap: 48px; }
+    .miedo__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); align-items: center; gap: 48px; }
+    .miedo__pasos q { font-size: clamp(1.7rem, 2.5vw, 2.4rem); }
+    .miedo__foto { max-width: 340px; justify-self: end; }
+    .miedo__foto :global(img) { aspect-ratio: 1 / 1; object-position: 50% 38%; }
   }
 </style>

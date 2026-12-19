@@ -61,9 +61,11 @@ import { rounds } from '../data/site';
 
 
   /* Con animación: una fila que corre de costado mientras la sección queda fija (main.ts). */
-  :global(html.anim-listo) .rounds__marco { height: 100svh; min-height: 620px; padding-block: calc(var(--alto-nav) + 28px) calc(5vw + 36px); display: flex; flex-direction: column; }
-  :global(html.anim-listo) .rounds__pista { flex: 1; display: flex; align-items: center; margin-top: 0; }
+  :global(html.anim-listo) .rounds__marco { height: 100svh; min-height: 620px; padding-block: calc(var(--alto-nav) + 28px) calc(4vw + 12px); display: flex; flex-direction: column; }
+  :global(html.anim-listo) .rounds__pista { flex: 1; display: flex; align-items: center; margin-top: 20px; }
+  /* El alto de la pantalla se reparte: título más bajo y tarjetas que nunca se montan sobre la bajada. */
+  :global(html.anim-listo) .rounds__marco :global(.titulo) { font-size: clamp(3.6rem, min(13vw, 14svh), 9rem); }
   :global(html.anim-listo) .rounds__lista { flex-wrap: nowrap; width: max-content; margin: 0; padding-inline: var(--margen) 40vw; gap: 28px; }
-  :global(html.anim-listo) .rounds__item { flex: none; width: min(78vw, 440px); max-width: none; min-height: min(56svh, 400px); }
+  :global(html.anim-listo) .rounds__item { flex: none; width: min(78vw, 440px); max-width: none; min-height: min(40svh, 400px); }
   /* Decorativa: en pantallas angostas ocupaba dos líneas y se pegaba a las vendas. */
 </style>
