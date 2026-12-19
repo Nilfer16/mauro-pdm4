@@ -34,7 +34,8 @@ import { rounds } from '../data/site';
 
 <style>
   .rounds { position: relative; background: #000; }
-  .rounds__marco { position: relative; overflow: hidden; padding-block: 96px 64px; }
+  /* El panel claro de «Sus números» sube 4vw sobre el final de esta sección (corte en diagonal): el aire de abajo lo cuenta. */
+  .rounds__marco { position: relative; overflow: hidden; padding-block: 96px calc(64px + 5vw); }
   .rounds__marco :global(.rounds__fondo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .16; filter: grayscale(1) contrast(1.2); }
   .rounds__cabeza { position: relative; }
   .rounds__bajada { margin: 12px 0 0; color: var(--gris); max-width: 52ch; }
@@ -60,7 +61,7 @@ import { rounds } from '../data/site';
 
 
   /* Con animación: una fila que corre de costado mientras la sección queda fija (main.ts). */
-  :global(html.anim-listo) .rounds__marco { height: 100svh; min-height: 620px; padding-block: calc(var(--alto-nav) + 28px) 0; display: flex; flex-direction: column; }
+  :global(html.anim-listo) .rounds__marco { height: 100svh; min-height: 620px; padding-block: calc(var(--alto-nav) + 28px) calc(5vw + 36px); display: flex; flex-direction: column; }
   :global(html.anim-listo) .rounds__pista { flex: 1; display: flex; align-items: center; margin-top: 0; }
   :global(html.anim-listo) .rounds__lista { flex-wrap: nowrap; width: max-content; margin: 0; padding-inline: var(--margen) 40vw; gap: 28px; }
   :global(html.anim-listo) .rounds__item { flex: none; width: min(78vw, 440px); max-width: none; min-height: min(56svh, 400px); }
