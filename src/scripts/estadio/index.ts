@@ -38,6 +38,7 @@ export function arrancarEstadio(o: OpcionesArranque): void {
         modo: o.modo,
         fondo: '/3d/estadio-fondo.jpg',
         figura: o.modo === 'entrada' ? '/3d/mauro-guantes.webp' : undefined,
+        figuraVictoria: o.modo === 'entrada' ? '/3d/mauro-cinturon.webp' : undefined,
         alPrimerCuadro: () => o.seccion.classList.add('con-3d'),
       });
     } catch {

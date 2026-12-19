@@ -13,17 +13,38 @@ export const evento = {
   nombre: 'Párense de Manos IV',
   fecha: '2026-12-18',
   fechaTexto: 'Viernes 18 de diciembre',
-  // Horario sin anunciar: la cuenta regresiva apunta al comienzo del día en Buenos Aires.
-  inicioCuentaRegresiva: '2026-12-18T00:00:00-03:00',
   sede: 'Estadio Ciudad de Vicente López',
   sedeCorta: 'Platense',
   localidad: 'Vicente López, Buenos Aires',
   rounds: 3,
   pelea: 'Mauro Stendel vs Momo',
   organiza: 'Luquitas Rodríguez y Paren la Mano',
-  transmision: { texto: 'Kick, canal de Luquita Rodríguez', url: 'https://kick.com/luquitarodriguez', confirmado: false },
-  entradas: { url: null as string | null, confirmado: false },
+  transmision: { texto: 'Kick, canal de Luquita Rodríguez', url: 'https://kick.com/luquitarodriguez' },
 };
+
+/**
+ * El resultado (18/12/2026). Fuentes: Infobae, Minutouno y Ahora Misiones (ver «fuentes»).
+ * Un medio dice 44 s: se usa 45 s, como la mayoría.
+ */
+export const resultado = {
+  ganador: 'Mauro Stendel',
+  metodo: 'KO técnico',
+  tiempo: '0:45',
+  segundos: 45,
+  round: 1,
+  resumen: 'Lo mandó dos veces a la lona y el árbitro detuvo el combate.',
+  // Momo era el favorito (1xBet, según apuestasonline.net).
+  cuotas: { casa: '1xBet', momo: '1.35', mauro: '2.70' },
+  // Cinturón: lo afirma Nil, no está verificado en medios. La imagen usa uno dorado genérico, sin logos.
+  cinturonConfirmado: false,
+};
+
+/**
+ * Clip oficial del KO. Vacío = «El video llega pronto» + botón al canal de Kick.
+ * Con una URL oficial (YouTube, Instagram, X o Kick) aparece una imagen fija que carga el video solo al tocarla.
+ * Nunca descargar ni recortar la transmisión.
+ */
+export const clipKO = '';
 
 export const redes = [
   { red: 'Instagram', usuario: '@itsmaurito', url: 'https://www.instagram.com/itsmaurito/' },
@@ -66,7 +87,7 @@ export const rounds = [
     dedo: 'Meñique',
     lugar: 'Vicente López, 18/12',
     titulo: 'El ring',
-    texto: 'Sin experiencia en el boxeo, desafió a Momo frente a todos. Ahora le toca cumplir.',
+    texto: 'Sin experiencia en el boxeo, desafió a Momo frente a todos. Cumplió: KO técnico a los 45 segundos del primer round.',
   },
 ];
 
@@ -88,16 +109,20 @@ export const fuentes: Fuente[] = [
   { titulo: 'Fotos del barco y de estudio (Instagram @itsmaurito)', url: 'https://www.instagram.com/p/DffHm6ZG9RT/', fecha: '08/11/2026' },
   { titulo: 'Foto con el protector bucal (Instagram @itsmaurito)', url: 'https://www.instagram.com/p/Dfzz479vqSh/', fecha: '16/11/2026' },
   { titulo: 'Mauro en Instagram: «bola de fraile»', url: 'https://www.instagram.com/p/Df2L1LFFYd2/', fecha: '17/11/2026' },
+  { titulo: 'Infobae: Párense de Manos IV en vivo (resultado de Stendel vs Momo)', url: 'https://www.infobae.com/teleshow/2026/12/18/parense-de-manos-iv-en-vivo-asi-comenzo-el-evento-que-reune-influencers-streamers-y-futbolistas-en-el-ring/', fecha: '18/12/2026' },
+  { titulo: 'Minutouno: Stendel le ganó a Momo por KOT en el primer round', url: 'https://www.minutouno.com/espectaculos/sorpresa-la-pelea-del-parense-manos-2026-momo-benavides-y-maurito-stendel-kot-el-primer-round-n6357646', fecha: '18/12/2026' },
+  { titulo: 'Ahora Misiones: resultados de Párense de Manos IV', url: 'https://www.ahoramisiones.com.ar/2026/12/25-segundos-y-dormir-andoni-noqueo.html', fecha: '18/12/2026' },
+  { titulo: 'Apuestasonline.net: cuotas de Párense de Manos (1xBet: Momo 1.35, Stendel 2.70)', url: 'https://apuestasonline.net/blog/apuestas-parense-de-manos/', fecha: 'dic 2026' },
   { titulo: 'Minutouno: el Cara a Cara por Kick', url: 'https://www.minutouno.com/espectaculos/como-ver-vivo-el-cara-cara-parense-manos-4-n6323819', fecha: 'sep 2026' },
 ];
 
-/** Sus números. Cada uno sale de una fuente de arriba (Perfil, La Nación PY, El Economista, Infobae, cartelera). */
+/** Sus números. Cada uno sale de una fuente de arriba (Perfil, La Nación PY, El Economista, Infobae; el 45, de las crónicas del 18/12). */
 export const numeros = [
   { valor: 17, antes: '', despues: '', texto: 'años tenía cuando dejó Caballito' },
   { valor: 5000, antes: '1 de 25 entre', despues: '', texto: 'postulantes para Duvdevan, según cuenta' },
   { valor: 500, antes: 'US$', despues: '', texto: 'en el bolsillo al llegar a Estados Unidos, en 2018' },
   { valor: 100, antes: 'hasta', despues: '', texto: 'tiendas virtuales llegó a armar' },
-  { valor: 3, antes: '', despues: '', texto: 'rounds para responder, el 18/12' },
+  { valor: 45, antes: '', despues: '', texto: 'segundos le alcanzaron, el 18/12' },
 ];
 
 /** Capítulos: alimentan la barra, el indicador «01 — …», el menú del celular y el pie. */
@@ -109,6 +134,9 @@ export const capitulos = [
   { id: 'la-pelea', n: '05', nombre: 'Momo tiene miedo' },
   { id: 'cara-a-cara', n: '06', nombre: 'Cara a cara' },
   { id: 'golpe', n: '07', nombre: 'Cargá el golpe' },
-  { id: 'noche', n: '08', nombre: 'La noche del 18/12' },
+  { id: 'ko', n: '08', nombre: 'Los 45 segundos' },
   { id: 'seguilo', n: '09', nombre: 'Seguilo' },
 ];
+
+/** TriWeb: bloque del final de la página. */
+export const triweb = { web: 'https://triweb.com.ar', instagram: 'https://instagram.com/triweb_73', usuario: '@triweb_73' };

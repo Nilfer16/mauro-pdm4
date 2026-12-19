@@ -8,6 +8,9 @@
  * - Fondo: ring-estadio.jpg (desenfocado) en una cúpula cilíndrica, solo la tribuna.
  * - Mauro con guantes como figura recortada parada en el ring, siempre de frente a la cámara.
  *
+ * Final de la entrada (victoria, setVictoria): la figura pasa en un fundido rápido a Mauro levantando el cinturón,
+ *   los focos suben, se disparan flashes de cámaras en la tribuna y cae confeti dorado y rojo (menos en calidad baja).
+ *
  * Modos: «entrada» (la cámara baja en grúa desde la tribuna hasta el borde del ring, atada al scroll)
  * y «noche» (el ring vacío, más oscuro, la cámara orbita y los focos barren).
  * Calidad: «alta» o «baja» (menos partículas y haces, sin sombras, pixel ratio 1). Ver README.
@@ -23,11 +26,13 @@ export interface OpcionesEscena {
   modo: Modo;
   fondo: string;   // URL de la tribuna desenfocada
   figura?: string; // URL del recorte de Mauro (solo modo entrada)
+  figuraVictoria?: string; // URL de Mauro con el cinturón (864×1152), para el final de la entrada
   alPrimerCuadro?: () => void;
 }
 
 export interface Escena {
   setProgreso(p: number): void;
+  setVictoria(activa: boolean): void;
   iniciar(): void;
   pausar(): void;
   medir(): void;
@@ -310,23 +315,21 @@ export function crearEscena(o: OpcionesEscena): Escena {
   cupula.position.y = 9;
   escena.add(cupula);
 
-  // Mauro: figura recortada parada en el ring (solo en la entrada).
-  let figura: THREE.Mesh | null = null;
+  // Mauro: figura recortada parada en el ring (solo en la entrada). Dos figuras: con guantes y, al final, con el cinturón.
   const uLuz = { value: 0 };
-  if (o.figura && !noche) {
-    const tex = guardar(cargador.load(o.figura));
+  const crearFigura = (url: string, ancho: number, alto: number, uVis: { value: number }, y: number): THREE.Mesh => {
+    const tex = guardar(cargador.load(url));
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); // más nítida vista en ángulo
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.magFilter = THREE.LinearFilter;
-    const ALTO = 2.25;
-    const geo = guardar(new THREE.PlaneGeometry(ALTO * (765 / 1024), ALTO));
-    geo.translate(0, ALTO / 2, 0);
+    const geo = guardar(new THREE.PlaneGeometry(ancho, alto));
+    geo.translate(0, alto / 2, 0);
     const mat = guardar(new THREE.ShaderMaterial({
-      uniforms: { uMapa: { value: tex }, uLuz, uTiempo },
+      uniforms: { uMapa: { value: tex }, uLuz, uTiempo, uVis },
       vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uMapa; uniform float uLuz; uniform float uTiempo; varying vec2 vUv;
+        uniform sampler2D uMapa; uniform float uLuz; uniform float uTiempo; uniform float uVis; varying vec2 vUv;
         void main() {
           vec4 c = texture2D(uMapa, vUv);
           float pie = smoothstep(0.02, 0.3, vUv.y);                       // se funde con el humo
@@ -336,22 +339,142 @@ export function crearEscena(o: OpcionesEscena): Escena {
           // Contraluz rojo en los bordes del recorte
           float borde = smoothstep(0.55, 0.0, c.a) * step(0.02, c.a);
           col += vec3(1.0, 0.17, 0.23) * borde * 0.6 * uLuz;
-          float a = c.a * pie * smoothstep(0.0, 0.15, uLuz);
+          float a = c.a * pie * smoothstep(0.0, 0.15, uLuz) * uVis;
           if (a < 0.02) discard;
           gl_FragColor = vec4(col, a);
           #include <colorspace_fragment>
         }`,
       transparent: true,
     }));
-    figura = new THREE.Mesh(geo, mat);
-    figura.position.set(0, LONA_Y - 0.25, 0.2);
-    figura.renderOrder = 1;
+    const malla = new THREE.Mesh(geo, mat);
+    malla.position.set(0, y, 0.2);
+    malla.renderOrder = 1;
     if (renderer.shadowMap.enabled) {
-      figura.castShadow = true;
-      figura.customDepthMaterial = guardar(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 }));
+      malla.castShadow = true;
+      malla.customDepthMaterial = guardar(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 }));
     }
-    escena.add(figura);
+    escena.add(malla);
+    return malla;
+  };
+  const uVisGuantes = { value: 1 };
+  const uVisCinturon = { value: 0 };
+  let figura: THREE.Mesh | null = null;
+  let figuraCinturon: THREE.Mesh | null = null;
+  if (o.figura && !noche) {
+    const ALTO = 2.25;
+    figura = crearFigura(o.figura, ALTO * (765 / 1024), ALTO, uVisGuantes, LONA_Y - 0.25);
   }
+  if (o.figuraVictoria && !noche) {
+    // Misma escala de cuerpo que la de guantes: de la cabeza al borde del short mide lo mismo (869 px de 1024 en una,
+    // 820 de 1152 en la otra). El cinturón sobresale arriba: por eso el plano es más alto (2,68 contra 2,25).
+    const ALTO_V = 2.25 * (1152 / 1024) * (869 / 820);
+    figuraCinturon = crearFigura(o.figuraVictoria, ALTO_V * (864 / 1152), ALTO_V, uVisCinturon, LONA_Y - 0.27);
+    figuraCinturon.visible = false;
+  }
+
+  /* ---------- Victoria: flashes de cámaras en la tribuna y confeti ---------- */
+  const uVictoria = { value: 0 };
+  const uDesde = { value: 0 }; // segundos desde que empezó la victoria (el confeti cae desde arriba)
+  const uEscala = { value: renderer.getPixelRatio() };
+  let flashes: THREE.Points | null = null;
+  let confeti: THREE.Points | null = null;
+  if (!noche) {
+    const NF = alta ? 170 : 70;
+    const posF = new Float32Array(NF * 3);
+    const semF = new Float32Array(NF);
+    for (let i = 0; i < NF; i++) {
+      // Tribuna detrás y a los costados del ring (la cámara termina mirando hacia -z).
+      const ang = Math.PI + (Math.random() - 0.5) * Math.PI * 1.5;
+      const r = 13 + Math.random() * 11;
+      posF[i * 3] = Math.sin(ang) * r;
+      posF[i * 3 + 1] = 2.2 + Math.random() * 7;
+      posF[i * 3 + 2] = Math.cos(ang) * r;
+      semF[i] = Math.random();
+    }
+    const geoF = guardar(new THREE.BufferGeometry());
+    geoF.setAttribute('position', new THREE.BufferAttribute(posF, 3));
+    geoF.setAttribute('aSemilla', new THREE.BufferAttribute(semF, 1));
+    flashes = new THREE.Points(geoF, guardar(new THREE.ShaderMaterial({
+      uniforms: { uTiempo, uVictoria, uEscala },
+      vertexShader: /* glsl */ `
+        uniform float uTiempo; uniform float uVictoria; uniform float uEscala; attribute float aSemilla; varying float vA;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          // Cada cámara dispara cada tanto: un destello corto (4 % del ciclo), en momentos distintos.
+          float ciclo = fract(uTiempo * (0.35 + aSemilla * 0.9) + aSemilla * 17.0);
+          vA = (1.0 - smoothstep(0.0, 0.04, ciclo)) * uVictoria;
+          gl_PointSize = (3.0 + aSemilla * 4.0) * uEscala * (34.0 / -mv.z) * (0.6 + vA);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: /* glsl */ `
+        varying float vA;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          float a = (smoothstep(0.5, 0.0, d) + smoothstep(0.12, 0.0, d)) * vA;
+          if (a < 0.01) discard;
+          gl_FragColor = vec4(vec3(0.92, 0.96, 1.0) * a, a);
+        }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    })));
+    flashes.visible = false;
+    escena.add(flashes);
+
+    const NC = alta ? 700 : 220;
+    const posC = new Float32Array(NC * 3);
+    const semC = new Float32Array(NC);
+    const colC = new Float32Array(NC * 3);
+    const dorado = new THREE.Color('#ffc53d');
+    for (let i = 0; i < NC; i++) {
+      posC[i * 3] = (Math.random() - 0.5) * 9;
+      posC[i * 3 + 1] = Math.random() * 4;          // arranque escalonado por encima del techo
+      posC[i * 3 + 2] = (Math.random() - 0.5) * 8 + 0.5;
+      semC[i] = Math.random();
+      const c = Math.random() < 0.6 ? dorado : ROJO;
+      colC.set([c.r, c.g, c.b], i * 3);
+    }
+    const geoC = guardar(new THREE.BufferGeometry());
+    geoC.setAttribute('position', new THREE.BufferAttribute(posC, 3));
+    geoC.setAttribute('aSemilla', new THREE.BufferAttribute(semC, 1));
+    geoC.setAttribute('aColor', new THREE.BufferAttribute(colC, 3));
+    confeti = new THREE.Points(geoC, guardar(new THREE.ShaderMaterial({
+      uniforms: { uTiempo, uVictoria, uDesde, uEscala },
+      vertexShader: /* glsl */ `
+        uniform float uTiempo; uniform float uVictoria; uniform float uDesde; uniform float uEscala;
+        attribute float aSemilla; attribute vec3 aColor; varying vec3 vColor; varying float vGiro; varying float vA;
+        void main() {
+          vec3 p = position;
+          float alto = 7.0;
+          float y = ${(LONA_Y + 6.5).toFixed(1)} + p.y - uDesde * (0.7 + aSemilla * 0.7);
+          if (y < ${LONA_Y.toFixed(1)}) y = ${LONA_Y.toFixed(1)} + mod(y - ${LONA_Y.toFixed(1)}, alto);
+          p.y = y;
+          p.x += sin(uTiempo * 1.3 + aSemilla * 20.0) * 0.35;
+          p.z += cos(uTiempo * 1.1 + aSemilla * 14.0) * 0.25;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          vColor = aColor;
+          vGiro = abs(sin(uTiempo * (4.0 + aSemilla * 5.0) + aSemilla * 30.0)); // el papelito gira: se ve más fino o más ancho
+          vA = uVictoria;
+          gl_PointSize = (3.0 + aSemilla * 2.5) * uEscala * (11.0 / -mv.z);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec3 vColor; varying float vGiro; varying float vA;
+        void main() {
+          vec2 q = abs(gl_PointCoord - 0.5);
+          if (q.x > 0.5 || q.y > 0.12 + 0.38 * vGiro) discard;
+          float brillo = 0.65 + 0.55 * vGiro;
+          gl_FragColor = vec4(vColor * brillo, vA);
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthWrite: false,
+    })));
+    confeti.visible = false;
+    confeti.renderOrder = 4;
+    escena.add(confeti);
+  }
+  let victoriaObjetivo = 0;
+  let victoria = 0;
+  const base = { roja: luzRoja.intensity, blanca: luzBlanca.intensity, exposicion: renderer.toneMappingExposure };
+  const intensidadHaz = haces.map((h) => h.material.uniforms.uIntensidad.value as number);
 
   /* ---------- Cámara ---------- */
   const recorrido = new THREE.CatmullRomCurve3([
@@ -403,11 +526,26 @@ export function crearEscena(o: OpcionesEscena): Escena {
     ubicarCamara(suave, t);
 
     // La figura aparece cuando se prende el foco (entre 45 % y 75 % del recorrido).
+    // Victoria: sube rápido (fundido de ~0,3 s) y baja si la persona vuelve para atrás.
+    victoria += (victoriaObjetivo - victoria) * (1 - Math.exp(-dt * (victoriaObjetivo ? 9 : 5)));
+    if (victoriaObjetivo) uDesde.value += dt; else if (victoria < 0.02) uDesde.value = 0;
+    uVictoria.value = victoria;
+    const cambio = THREE.MathUtils.smoothstep(victoria, 0.1, 0.6);
+    uVisGuantes.value = figuraCinturon ? 1 - cambio : 1;
+    uVisCinturon.value = cambio;
+    if (figuraCinturon) figuraCinturon.visible = cambio > 0.01;
+    if (flashes) flashes.visible = victoria > 0.01;
+    if (confeti) confeti.visible = victoria > 0.01;
+    // Focos más intensos con la victoria.
+    luzRoja.intensity = base.roja * (1 + 0.8 * victoria);
+    luzBlanca.intensity = base.blanca * (1 + 0.6 * victoria);
+    renderer.toneMappingExposure = base.exposicion * (1 + 0.18 * victoria);
+    haces.forEach((h, i) => { h.material.uniforms.uIntensidad.value = intensidadHaz[i] * (1 + 0.9 * victoria); });
     if (figura) {
       const luz = THREE.MathUtils.smoothstep(suave, 0.42, 0.72);
       uLuz.value = luz;
-      clave.intensity = luz * 160;
-      figura.rotation.y = Math.atan2(camara.position.x - figura.position.x, camara.position.z - figura.position.z);
+      clave.intensity = luz * 160 * (1 + 0.7 * victoria);
+      for (const m of [figura, figuraCinturon]) if (m) m.rotation.y = Math.atan2(camara.position.x - m.position.x, camara.position.z - m.position.z);
     }
     // Los focos se mecen; de noche barren más.
     for (const h of haces) {
@@ -436,6 +574,7 @@ export function crearEscena(o: OpcionesEscena): Escena {
 
   return {
     setProgreso(p: number) { progreso = THREE.MathUtils.clamp(p, 0, 1); },
+    setVictoria(activa: boolean) { victoriaObjetivo = activa ? 1 : 0; },
     iniciar() {
       if (corriendo) return;
       corriendo = true;

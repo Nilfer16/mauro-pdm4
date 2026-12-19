@@ -7,7 +7,9 @@ import { initContadores } from './contadores';
 import { correrIntro } from './intro';
 import { initParallax } from './parallax';
 import { arrancarEstadio, hay3D } from './estadio';
-import { initCuenta } from './cuenta';
+import { initKo } from './ko';
+import { initSeguiBajando } from './seguiBajando';
+import { initTriweb } from './triweb';
 import { initGolpe } from './golpe';
 import type { Escena } from './estadio/escena';
 
@@ -27,7 +29,11 @@ function animarHero(): void {
     .fromTo('[data-pregunta]', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' })
     .fromTo('.hero__tachon', { scaleX: 0 }, { scaleX: 1, duration: 0.3, stagger: 0.2, ease: 'power2.inOut' }, '+=1')
     .fromTo('[data-nombre]', { opacity: 0, scale: 1.45, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: 'back.out(2.4)', transformOrigin: 'left center' }, '+=0.1')
-    .fromTo('[data-hero-escena]', { x: 0 }, { x: -7, duration: 0.05, repeat: 5, yoyo: true, ease: 'none', clearProps: 'x' }, '-=0.25');
+    .fromTo('[data-hero-escena]', { x: 0 }, { x: -7, duration: 0.05, repeat: 5, yoyo: true, ease: 'none', clearProps: 'x' }, '-=0.25')
+    // Sello «GANADOR»: cae de golpe encima del nombre, con sacudón.
+    .fromTo('[data-sello]', { opacity: 0, scale: 3.2, rotation: -28 }, { opacity: 1, scale: 1, rotation: -11, duration: 0.3, ease: 'power4.in' }, '+=0.25')
+    .fromTo('[data-hero-escena]', { x: 0, y: 0 }, { x: 9, y: -4, duration: 0.045, repeat: 7, yoyo: true, ease: 'none', clearProps: 'x,y' })
+    .fromTo('[data-bajada]', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.2');
   correrIntro().then(() => tl.play());
 
   // Marquesina: se desliza sola, en sentidos opuestos.
@@ -61,13 +67,34 @@ function animarEstadio(): void {
 
   let escena: Escena | null = null;
   let progreso = 0;
-  arrancarEstadio({ seccion, canvas, modo: 'entrada', lista: (e) => { escena = e; e.setProgreso(progreso); } });
+  arrancarEstadio({ seccion, canvas, modo: 'entrada', lista: (e) => { escena = e; e.setProgreso(progreso); e.setVictoria(enVictoria); } });
 
   // La sección queda fija mientras la cámara baja; los tres textos aparecen de a uno.
+  // La cámara llega al ring al 82 % del recorrido; desde el 88 %, la victoria (flash, «GANADOR», cinturón, confeti).
+  const LLEGADA = 0.82;
+  const VICTORIA = 0.88;
+  let enVictoria = false;
+  const ganador = $('[data-estadio-ganador]');
+  const ponerVictoria = (activa: boolean): void => {
+    if (activa === enVictoria) return;
+    enVictoria = activa;
+    escena?.setVictoria(activa);
+    seccion.classList.toggle('victoria', activa);
+    if (!activa) return;
+    gsap.timeline()
+      .fromTo('[data-estadio-flash]', { opacity: 0.95 }, { opacity: 0, duration: 0.7, ease: 'power2.out' }, 0)
+      .fromTo('.estadio__marco', { x: 0, y: 0 }, { x: 10, y: -6, duration: 0.04, repeat: 9, yoyo: true, ease: 'none', clearProps: 'x,y' }, 0)
+      .fromTo(ganador, { opacity: 0, scale: 2.8, rotation: -20 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.32, ease: 'power4.in' }, 0.05);
+  };
   const tl = gsap.timeline({
     scrollTrigger: {
-      trigger: seccion, start: 'top top', end: () => `+=${window.innerHeight * 2.6}`, pin: true, scrub: 0.5,
-      onUpdate: (st) => { progreso = st.progress; escena?.setProgreso(progreso); },
+      trigger: seccion, start: 'top top', end: () => `+=${window.innerHeight * 3.2}`, pin: true, scrub: 0.5,
+      onUpdate: (st) => {
+        progreso = Math.min(1, st.progress / LLEGADA);
+        escena?.setProgreso(progreso);
+        if (st.progress >= VICTORIA) ponerVictoria(true);
+        else if (st.progress < VICTORIA - 0.04) ponerVictoria(false);
+      },
     },
   });
   textos.forEach((t, i) => {
@@ -75,7 +102,7 @@ function animarEstadio(): void {
     tl.fromTo(t, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' }, desde)
       .to(t, { opacity: i === textos.length - 1 ? 1 : 0, y: i === textos.length - 1 ? 0 : -30, duration: 0.08 }, desde + 0.22);
   });
-  tl.to({}, { duration: 0.05 }); // respiro al final con Mauro en cuadro
+  tl.to({}, { duration: 0.4 }); // llegada al ring y victoria con Mauro en cuadro
 }
 
 /* ---------- Los rounds: fila que corre de costado; cada venda se desenrolla en 3D ---------- */
@@ -139,22 +166,21 @@ function animarCara(): void {
     .from('[data-esquina="azul"]', { xPercent: 60, opacity: 0, duration: 0.6, ease: 'power4.out' }, 0)
     .from('[data-vs]', { scale: 3, opacity: 0, duration: 0.35, ease: 'power4.in' }, 0.45)
     .fromTo('.cara__ring', { x: 0 }, { x: 8, duration: 0.04, repeat: 5, yoyo: true, ease: 'none', clearProps: 'x' }, 0.8);
-}
-
-/* ---------- La noche del 18/12: estadio 3D de noche de fondo; la cámara orbita con el scroll ---------- */
-function animarNoche(): void {
-  const seccion = $('[data-noche]');
-  const canvas = $<HTMLCanvasElement>('[data-noche-lienzo]');
-  if (!seccion || !canvas) return;
-  if (con3D) {
-    let escena: Escena | null = null;
-    let progreso = 0;
-    arrancarEstadio({ seccion, canvas, modo: 'noche', lista: (e) => { escena = e; e.setProgreso(progreso); } });
-    ScrollTrigger.create({ trigger: seccion, start: 'top bottom', end: 'bottom top', onUpdate: (st) => { progreso = st.progress; escena?.setProgreso(progreso); } });
-  }
-  if (reduceMotion) return;
-  gsap.from('.noche__bloque', { yPercent: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out',
-    scrollTrigger: { trigger: '.noche__reloj', start: 'top 80%' } });
+  // Al seguir bajando: cae el sello «K.O. 0:45» sobre Momo y se prende el lado de Mauro.
+  const cara = $('[data-cara]');
+  const ko = $('[data-cara-ko]');
+  if (!cara || !ko) return;
+  cara.classList.add('antes');
+  gsap.set(ko, { translate: 'none', x: 0, y: 0, xPercent: -50, yPercent: -50 }); // GSAP maneja el centrado (si no, lo pasa a px)
+  const golpe = gsap.timeline({ paused: true })
+    .add(() => cara.classList.remove('antes'), 0)
+    .fromTo(ko, { opacity: 0, scale: 3, rotation: -34 }, { opacity: 1, scale: 1, rotation: -14, duration: 0.3, ease: 'power4.in' }, 0)
+    .fromTo('.cara__ring', { x: 0, y: 0 }, { x: 12, y: -5, duration: 0.04, repeat: 9, yoyo: true, ease: 'none', clearProps: 'x,y' }, 0.3);
+  ScrollTrigger.create({
+    trigger: '[data-cara-ring]', start: 'center 62%',
+    onEnter: () => golpe.restart(true, false),
+    onLeaveBack: () => { golpe.pause(0); cara.classList.add('antes'); gsap.set(ko, { opacity: 0 }); },
+  });
 }
 
 /* ---------- Seguilo: los nombres de las redes entran deslizándose ---------- */
@@ -168,14 +194,14 @@ function animarSeguilo(): void {
 initNav();
 initRevelar({ reduceMotion, finePointer });
 initContadores(reduceMotion);
-initCuenta(reduceMotion);
+initTriweb();
 initGolpe(reduceMotion);
 
 if (reduceMotion) {
   document.documentElement.classList.remove('anim');
   void correrIntro();
   animarEstadio();
-  animarNoche();
+  initKo(true);
 } else {
   document.documentElement.classList.add('anim-listo');
   const lenis = new Lenis({ lerp: 0.11 });
@@ -195,8 +221,12 @@ if (reduceMotion) {
   animarNumeros();
   animarMiedo();
   animarCara();
-  animarNoche();
+  // El reloj de los 45 s se arma después de los tramos fijos de arriba (estadio, rounds) para que sus posiciones
+  // ya cuenten ese espacio; sort() ordena todo por posición en la página por las dudas.
+  initKo(false);
   animarSeguilo();
+  initSeguiBajando();
+  ScrollTrigger.sort();
   document.documentElement.classList.remove('anim');
   // Las imágenes lazy cambian alturas: recalcular los tramos fijos cuando termina de cargar todo.
   window.addEventListener('load', () => ScrollTrigger.refresh());

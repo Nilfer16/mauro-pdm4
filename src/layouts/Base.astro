@@ -6,7 +6,8 @@ import '@fontsource/libre-franklin/latin-400';
 import '@fontsource/libre-franklin/latin-600';
 import '@fontsource/libre-franklin/latin-800';
 import '../styles/global.css';
-import { SEO_INDEXABLE, evento } from '../data/site';
+import Analytics from '@vercel/analytics/astro';
+import { SEO_INDEXABLE, evento, resultado } from '../data/site';
 
 interface Props {
   title: string;
@@ -17,13 +18,15 @@ const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 
-// JSON-LD tipo SportsEvent. Solo datos con fuente; horario sin anunciar, por eso solo la fecha.
+// JSON-LD tipo SportsEvent, ya terminado (schema.org no tiene un estado «terminado»: se marca con endDate
+// en el pasado y el resultado en description). Solo datos con fuente.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SportsEvent',
   name: `${evento.pelea} · ${evento.nombre}`,
   sport: 'Boxeo',
   startDate: evento.fecha,
+  endDate: evento.fecha,
   eventStatus: 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
   location: {
@@ -37,7 +40,7 @@ const jsonLd = {
   ],
   organizer: { '@type': 'Organization', name: 'Paren la Mano' },
   image: [ogImage],
-  description,
+  description: `${resultado.ganador} le ganó a Momo por ${resultado.metodo} a los ${resultado.segundos} segundos del primer round. ${resultado.resumen}`,
 };
 ---
 <!doctype html>
@@ -65,7 +68,7 @@ const jsonLd = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Mauro Stendel vs Momo, Párense de Manos IV, 18 de diciembre" />
+    <meta property="og:image:alt" content="Mauro Stendel, ganador por KO técnico en 0:45, Párense de Manos IV" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -73,6 +76,8 @@ const jsonLd = {
     <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {/* Vercel Web Analytics: sin cookies. En local no envía nada (modo desarrollo). */}
+    <Analytics />
   </head>
   <body>
     <a class="salto" href="#contenido">Saltar al contenido</a>

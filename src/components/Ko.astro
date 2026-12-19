@@ -1,0 +1,169 @@
+---
+import { Picture } from 'astro:assets';
+import estadio from '../assets/escenas/ring-estadio.jpg';
+import { evento, resultado, fuentes, clipKO } from '../data/site';
+/*
+ * Los 45 segundos. Reemplaza a la cuenta regresiva.
+ * - Reloj de round fijado (pin) y atado al scroll: corre de 0:00 a 0:45 mientras bajás (scripts/ko.ts).
+ *   Van apareciendo los momentos (sin el segundo de cada uno: no está confirmado; se reparten en el recorrido).
+ *   En 0:45 cae un «K.O.» gigante con flash y sacudón, y después el remate.
+ * - Debajo: el resumen con fuentes, el lugar del clip (clipKO en site.ts) y «Compartir por WhatsApp».
+ * El HTML ya trae el estado final (0:45, todos los momentos, «K.O.»): así se ve sin JS y con movimiento reducido.
+ */
+const momentos = [
+  { texto: 'Suena la campana', rojo: false },
+  { texto: 'Mauro sale a presionar', rojo: false },
+  { texto: 'Primera caída', rojo: true },
+  { texto: 'Segunda caída', rojo: true },
+  { texto: 'El réferi para la pelea', rojo: false },
+];
+const f = (inicio: string) => fuentes.find((x) => x.titulo.startsWith(inicio))?.url ?? '#';
+
+// Clip: solo URLs oficiales. YouTube e Instagram se incrustan al tocar (nada se carga antes);
+// X y Kick abren en una pestaña nueva (sus reproductores incrustados cambian seguido).
+type Clip = { url: string; plataforma: string; embed: string | null; poster: string | null };
+function armarClip(url: string): Clip | null {
+  if (!url) return null;
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  const host = u.hostname.replace(/^www\.|^m\./, '');
+  if (host === 'youtube.com' || host === 'youtu.be') {
+    const id = host === 'youtu.be' ? u.pathname.slice(1) : (u.searchParams.get('v') ?? u.pathname.split('/').filter(Boolean)[1] ?? '');
+    if (!/^[\w-]{6,}$/.test(id)) return null;
+    return { url, plataforma: 'YouTube', embed: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`, poster: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
+  }
+  if (host === 'instagram.com') {
+    const [tipo, id] = u.pathname.split('/').filter(Boolean);
+    if (!id || !['p', 'reel', 'reels'].includes(tipo ?? '')) return null;
+    return { url, plataforma: 'Instagram', embed: `https://www.instagram.com/p/${id}/embed`, poster: null };
+  }
+  if (host === 'x.com' || host === 'twitter.com') return { url, plataforma: 'X', embed: null, poster: null };
+  if (host === 'kick.com') return { url, plataforma: 'Kick', embed: null, poster: null };
+  return null;
+}
+const clip = armarClip(clipKO);
+const compartir = `https://wa.me/?text=${encodeURIComponent(`Mauro Stendel ganó por KO en 45 segundos. Mirá: ${new URL('/', Astro.site).href}`)}`;
+---
+<section class="ko" id="ko" aria-labelledby="ko-titulo" data-ko data-capitulo="Los 45 segundos" data-capitulo-n="08">
+  <div class="ko__pin" data-ko-pin>
+    <div class="ko__fondo" aria-hidden="true">
+      <Picture src={estadio} formats={['avif', 'webp']} widths={[640, 1024]} sizes="100vw" alt="" class="ko__foto" loading="lazy" />
+    </div>
+    <div class="ko__contenido contenedor">
+      <p class="capitulo"><span>08</span> Los 45 segundos</p>
+      <h2 id="ko-titulo" class="visualmente-oculto">Los 45 segundos: {resultado.metodo} en el primer round</h2>
+      <div class="ko__tablero">
+        <p class="ko__round display">Round {resultado.round}</p>
+        <p class="ko__reloj display" role="timer" aria-label={`Tiempo de la pelea: ${resultado.tiempo}`} data-ko-reloj>{resultado.tiempo}</p>
+        <div class="ko__barra" aria-hidden="true"><span data-ko-barra></span></div>
+        <p class="ko__sello display" aria-hidden="true" data-ko-sello>K.O.</p>
+      </div>
+      <ol class="ko__momentos" aria-label="Cómo fue">
+        {momentos.map((m) => <li class:list={{ rojo: m.rojo }} data-momento>{m.texto}</li>)}
+      </ol>
+      <p class="ko__remate mano" data-ko-remate>Lo que tardaste en bajar hasta acá: eso duró Momo.</p>
+    </div>
+    <div class="ko__flash" aria-hidden="true" data-ko-flash></div>
+  </div>
+
+  <div class="ko__despues contenedor">
+    <p class="ko__resumen">
+      Mauro Stendel le ganó a Momo por <strong>{resultado.metodo} a los {resultado.segundos} segundos del primer round</strong>,
+      en una pelea sin casco: {resultado.resumen.charAt(0).toLowerCase() + resultado.resumen.slice(1)}
+      <span class="ko__fuentes">Fuentes:
+        <a href={f('Infobae: Párense de Manos IV en vivo')} rel="noopener" target="_blank">Infobae</a>,
+        <a href={f('Minutouno: Stendel')} rel="noopener" target="_blank">Minutouno</a> y
+        <a href={f('Ahora Misiones')} rel="noopener" target="_blank">Ahora Misiones</a> (un medio dice 44 s).
+      </span>
+    </p>
+
+    <div class="ko__clip">
+      {clip ? (
+        <button class="ko__fachada" type="button" data-clip-embed={clip.embed ?? ''} data-clip-url={clip.url}>
+          {clip.poster && <img src={clip.poster} alt="" loading="lazy" decoding="async" />}
+          <span class="ko__play" aria-hidden="true"></span>
+          <span class="ko__fachada-texto">Ver el KO {clip.embed ? '' : `en ${clip.plataforma}`}</span>
+        </button>
+      ) : (
+        <div class="ko__pronto">
+          <p class="ko__pronto-titulo display">El video llega pronto</p>
+          <p class="ko__pronto-texto">Cuando haya un clip oficial del KO, lo vas a poder ver acá.</p>
+          <a class="boton" href={evento.transmision.url} rel="noopener" target="_blank">Ir al canal de Kick</a>
+        </div>
+      )}
+    </div>
+
+    <a class="ko__whatsapp" href={compartir} rel="noopener" target="_blank">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.6 1.1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>
+      Compartir por WhatsApp
+    </a>
+  </div>
+</section>
+
+<style>
+  .ko { position: relative; background: #000; }
+  .ko__pin { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; display: grid; align-items: center; }
+  .ko__fondo { position: absolute; inset: 0; z-index: -1; }
+  .ko__fondo :global(.ko__foto) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; filter: saturate(.5); }
+  .ko__fondo::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.35), #000 85%); }
+  .ko__contenido { padding-block: calc(var(--alto-nav) + 20px) 32px; }
+
+  .ko__tablero { position: relative; margin-top: 10px; }
+  .ko__round { margin: 0; font-size: clamp(2rem, 8vw, 3.4rem); line-height: 1; text-transform: uppercase; color: var(--rojo); letter-spacing: .02em; }
+  .ko__reloj { margin: 0; font-size: clamp(7rem, 34vw, 15rem); line-height: .86; font-variant-numeric: tabular-nums; }
+  .ko__barra { margin-top: 12px; width: min(100%, 640px); height: 12px; border: 1.5px solid #fff; border-radius: 999px; overflow: hidden; }
+  .ko__barra span { display: block; height: 100%; width: 100%; background: var(--rojo); transform-origin: left center; transform: scaleX(1); }
+  .ko__sello {
+    position: absolute; left: min(68%, 400px); top: 84%; z-index: 2; margin: 0; padding: .06em .22em 0;
+    font-size: clamp(3.8rem, 19vw, 8.5rem); line-height: 1; color: var(--rojo); border: .07em solid var(--rojo); border-radius: .08em;
+    rotate: -12deg; translate: -50% -50%; background: #0a0a0a; box-shadow: 0 0 0 .05em #0a0a0a, 0 14px 50px rgba(0,0,0,.8);
+    background-image: repeating-linear-gradient(-35deg, transparent 0 9px, rgba(255,43,58,.08) 9px 11px);
+  }
+
+  .ko__momentos { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 6px; counter-reset: m; }
+  .ko__momentos li {
+    counter-increment: m; display: flex; align-items: baseline; gap: 12px;
+    font-family: var(--f-display); font-weight: 900; font-size: clamp(1.5rem, 6vw, 2.4rem); line-height: 1.05; text-transform: uppercase;
+  }
+  .ko__momentos li::before { content: counter(m); font-family: var(--f-texto); font-size: 1rem; font-weight: 800; color: #9a9a9a; min-width: 1.2ch; }
+  .ko__momentos li.rojo { color: var(--rojo); }
+  .ko__remate { margin: 18px 0 0; max-width: 24ch; font-size: clamp(1.7rem, 6.4vw, 2.8rem); line-height: 1.05; color: #fff; }
+  .ko__flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* Con animación (ko.ts): todo arranca escondido y se va prendiendo con el scroll. */
+  .ko:global(.ko--anim) .ko__momentos li { opacity: .14; transition: opacity .25s ease, translate .25s ease; translate: -8px 0; }
+  .ko:global(.ko--anim) .ko__momentos li:global(.visible) { opacity: 1; translate: 0 0; }
+  .ko:global(.ko--anim) .ko__sello, .ko:global(.ko--anim) .ko__remate { opacity: 0; }
+  .ko:global(.ko--anim.ko--final) .ko__remate { opacity: 1; transition: opacity .4s ease; }
+
+  .ko__despues { padding-block: 40px 96px; display: grid; gap: 28px; }
+  .ko__resumen { margin: 0; max-width: 62ch; font-size: 1.125rem; color: #e6e6e6; }
+  .ko__resumen strong { color: #fff; }
+  .ko__fuentes { display: block; margin-top: 8px; font-size: 1rem; color: var(--gris); }
+  .ko__fuentes a { color: #cfcfcf; }
+
+  .ko__clip { width: min(100%, 760px); }
+  .ko__pronto { padding: 24px; border: 1.5px dashed #444; border-radius: 12px; background: #0b0b0b; display: grid; gap: 10px; justify-items: start; }
+  .ko__pronto-titulo { margin: 0; font-size: clamp(2rem, 7vw, 3rem); line-height: 1; text-transform: uppercase; }
+  .ko__pronto-texto { margin: 0; color: #e6e6e6; }
+  .ko__fachada { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #111; color: #fff; cursor: pointer; }
+  .ko__fachada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
+  .ko__play { position: relative; width: 76px; height: 76px; border-radius: 50%; background: var(--rojo); }
+  .ko__play::after { content: ''; position: absolute; left: 31px; top: 23px; border-left: 22px solid #000; border-block: 15px solid transparent; }
+  .ko__fachada-texto { position: absolute; left: 16px; bottom: 14px; font-weight: 800; text-shadow: 0 1px 8px #000; }
+  .ko__clip :global(iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
+
+  .ko__whatsapp {
+    justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px;
+    background: #25d366; color: #000; font-weight: 800; text-decoration: none;
+  }
+  .ko__whatsapp:hover { background: #fff; }
+
+  @media (min-width: 960px) {
+    .ko__contenido { display: grid; grid-template-columns: 1.2fr 1fr; column-gap: 56px; align-items: end; }
+    .ko__contenido > .capitulo { grid-column: 1 / -1; }
+    .ko__tablero { grid-row: 2 / span 2; }
+    .ko__momentos { margin-top: 0; }
+    .ko__sello { left: 50%; }
+  }
+</style>

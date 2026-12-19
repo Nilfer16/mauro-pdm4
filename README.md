@@ -1,4 +1,6 @@
-# Mauro Stendel vs Momo · «La noche del 18/12» (v3)
+# Mauro Stendel vs Momo · «Ganó en 45 segundos» (v5)
+
+> **Después de la pelea (v5, 18/12/2026):** Mauro le ganó a Momo por KO técnico a los 45 segundos del primer round (Infobae, Minutouno, Ahora Misiones). La versión de antes de la pelea quedó en `/antes` (commit y tag `antes-de-la-pelea`; se arma con `node scripts/armar-antes.mjs <build-viejo>`), con barra arriba y noindex.
 
 Página demo **no oficial** hecha por [TriWeb](https://triweb.com.ar) para Mauro Stendel ([@itsmaurito](https://www.instagram.com/itsmaurito/)),
 sobre su pelea contra Momo el viernes 18/12/2026 en el Estadio Ciudad de Vicente López. Pelea principal, 3 rounds.
@@ -47,8 +49,8 @@ Los scripts de Playwright usan `playwright-core` con **Edge o Chrome ya instalad
 | 04 | Sus números | `Numeros.astro` + `scripts/contadores.ts` | Sección clara (venda): 17, 1 de 25 entre 5.000, US$ 500, 100, 3. |
 | 05 | Momo tiene miedo | `Miedo.astro` | Las citas con link a su fuente; la venda gigante se pega con un golpe. |
 | 06 | Cara a cara | `CaraACara.astro` | Pantalla partida con tono de promo: Stendel a color, con luz roja y más grande; Momo en blanco y negro con el azul de su esquina, más chico y atrás (foto real de la presentación: Jaime Olivos / Infobae, solo recortada). |
-| 07 | Cargá el golpe | `Golpe.astro` + `scripts/golpe.ts` | **Reto: clavalo en 99.** Mantener apretado (mouse, dedo, barra espaciadora o Enter) carga el medidor y el número sube en vivo; la carga se frena al final (curva 1 − (1 − t)^1,6 en 2 s, el 99 dura ~70 ms). Al soltar: zoom, líneas de velocidad, sacudón, flash rojo y veredicto («¡Clavado!», «Te pasaste» con 100, «Te faltaron N»). Historial de los últimos 12 golpes con mejor golpe y clavados, guardado en el teléfono (`localStorage`, clave `mauro-golpes-v1`) y botón «Borrar». **Si llega a 100 y no soltás** (1,3 s más): sobrecarga y la máquina se rompe: pantalla rajada desde el medidor (SVG generado), chispas, humo, «ERROR», cartel de «Fuera de servicio», «Guardá algo para el 18/12» y «ROTA» en el historial; el próximo toque la arregla. El contenido se alinea arriba para que el historial crezca hacia abajo y el botón no se mueva debajo del dedo. |
-| 08 | La noche del 18/12 | `Noche.astro` + `scripts/cuenta.ts` | Estadio 3D de noche de fondo, cuenta regresiva con cifras que giran, dónde verla y entradas. |
+| 07 | Cargá el golpe | `Golpe.astro` + `scripts/golpe.ts` | **Reto: clavalo en 99.** Mantener apretado (mouse, dedo, barra espaciadora o Enter) carga el medidor y el número sube en vivo; la carga se frena al final (curva 1 − (1 − t)^1,6 en 2 s, el 99 dura ~70 ms). Al soltar: zoom, líneas de velocidad, sacudón, flash rojo y veredicto («¡Clavado!», «Te pasaste» con 100, «Te faltaron N»). Historial de los últimos 12 golpes con mejor golpe y clavados, guardado en el teléfono (`localStorage`, clave `mauro-golpes-v1`) y botón «Borrar». **Si llega a 100 y no soltás** (1,3 s más): K.O. («¡Cuidado, que lo noqueás al Momo!», sacudón, «K.O.» y «Lo dormiste en 0:45»; «K.O.» en el historial). Easter egg: 45 s seguidos apretando = «Aguantaste más que Momo.». Sin imágenes de Momo. El contenido se alinea arriba para que el historial crezca hacia abajo y el botón no se mueva debajo del dedo. |
+| 08 | Los 45 segundos | `Ko.astro` + `scripts/ko.ts` | Reloj de round fijado y atado al scroll (0:00 → 0:45 en ~0,9 pantallas; la sección entera ~1,5), barra roja, los cinco momentos sin segundos, «K.O.» con flash y sacudón y el remate. Debajo: resumen con fuentes, lugar del clip (`clipKO` en `site.ts`: vacío = «El video llega pronto» + Kick; YouTube/Instagram se incrustan recién al tocar; X/Kick abren en otra pestaña) y «Compartir por WhatsApp». Con movimiento reducido queda fijo en 0:45. |
 | 09 | Seguilo | `Seguilo.astro` | Instagram, X y NUM. |
 | — | Pie | `Pie.astro` | Marca, capítulos, fuentes, aviso de demo no oficial y de fotos editadas, link a triweb.com.ar. |
 
@@ -221,7 +223,7 @@ Informes en `informes/lighthouse/` (HTML + JSON), con explicación en `informes/
 
 HTML semántico (una `<table>` real en Cara a cara, `<dl>` en números y datos), contraste AA, `alt` en todas las fotos,
 link «Saltar al contenido», foco visible, blancos de toque de 44 px o más, «Modo pelea» con `aria-pressed`, el golpe se
-carga también con teclado, la cuenta regresiva con `role="timer"`, y lienzos con `aria-hidden` y su contenido en texto.
+carga también con teclado, el reloj de los 45 segundos con `role="timer"`, y lienzos con `aria-hidden` y su contenido en texto.
 Sin scroll horizontal en 375, 390, 768 y 1440 px (comprobado con `scripts/capturas.mjs`).
 
 **Giroscopio en iPhone:** iOS pide permiso para usar el movimiento del teléfono. Se pide una sola vez, al primer toque dentro
@@ -233,10 +235,10 @@ del hero (el navegador muestra su propio cartel). Si se rechaza, el parallax que
 
 | Pendiente | Cómo se ve hoy | Dónde se cambia |
 |---|---|---|
-| **Link oficial de entradas** | «Link oficial de entradas a confirmar.» | `src/data/site.ts:25` → `entradas: { url: 'https://…', confirmado: true }`. Con `url` aparece «Comprar entradas» (`Noche.astro:58-59`). |
-| **Transmisión del 18/12** (Kick) | Link + «A confirmar para el 18/12.» | `src/data/site.ts:24`: `confirmado: true` saca el aviso (`Noche.astro:51`). También la usa el botón «Verla en Kick» de la barra y de la noche. |
+| **Clip oficial del KO** | «El video llega pronto» + botón al canal de Kick | `clipKO` en `src/data/site.ts`: pegar la URL oficial (YouTube, Instagram, X o Kick). Nunca descargar ni recortar la transmisión. |
+| **Cinturón** | Foto de Mauro con un cinturón dorado genérico (IA, sin logos) al final del estadio | No está verificado en medios que haya habido cinturón: `resultado.cinturonConfirmado` en `site.ts`. |
+| **Clics en «Hablemos»** | Evento `Hablemos` con `@vercel/analytics` (sin cookies) | Los eventos propios necesitan el plan Pro de Vercel y Web Analytics activado en el panel del proyecto. |
 | **Nombre del organizador** | «Luquitas Rodríguez» en Organiza y «Luquita Rodríguez» en la transmisión | `src/data/site.ts:23` y `:24`: unificar (el canal de Kick es `luquitarodriguez`). |
-| **Horario de la pelea** | Cuenta regresiva al 18/12 00:00 (Buenos Aires) con aclaración | Hora: `src/data/site.ts:17`. Texto: `src/components/Noche.astro:40`. JSON-LD: `src/layouts/Base.astro:26`. |
 | **Minutos del video de la presentación** («¿Quién es el pibe este?» y «Momo tiene miedo») | Link al video sin minuto | `src/data/site.ts:91`: agregar `&t=XXs`. La cita enlaza desde `Miedo.astro` (sale de esa fuente). |
 | **Post de la cita «Todos conocen a Mauro…»** | «Mauro, en Instagram», sin link | `src/components/Numeros.astro:12`; sumarlo a `fuentes` en `site.ts`. |
 | **KM Boxing Club (West Palm Beach)** | No aparece | En su Instagram (02/11/2026, `instagram.com/p/DfQFn7tlHXo`) entrena con el cartel de «KM Boxing Club»; falta confirmar la ciudad antes de sumarlo. |
@@ -244,3 +246,12 @@ del hero (el navegador muestra su propio cartel). Si se rechaza, el parallax que
 ---
 
 Demo no oficial creada por TriWeb para Mauro Stendel. No está asociada a Párense de Manos, Paren la Mano ni a las plataformas de transmisión.
+
+---
+
+## Scripts de la v5
+
+- `node scripts/pruebas.mjs --url=http://localhost:4322/` (con `npx.cmd astro preview --port 4322`): WebKit y Chromium a 375/390/768/1440. `--aguante` suma el easter egg de 45 s (Chromium 1440).
+- `node scripts/capturas.mjs --url=…`: capturas de cada sección, incluidas la victoria del estadio y el reloj.
+- `node scripts/video.mjs --url=…`: video corto de celular (final del estadio, reloj de los 45 s y el golpe hasta el K.O.).
+- `node scripts/armar-antes.mjs <build-viejo>`: rearma `public/antes`.

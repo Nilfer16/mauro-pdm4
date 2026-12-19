@@ -5,8 +5,8 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
  * «Cargá el golpe» con reto: clavarlo en 99. Mantener apretado el botón (mouse, dedo o barra espaciadora / Enter)
  * carga el medidor y el número sube en vivo; la carga se frena al acercarse al final. Al soltar sale el golpe
  * (zoom, líneas de velocidad, sacudón, flash rojo) y queda en el historial. 100 = te pasaste.
- * Si llega a 100 y no soltás: sobrecarga (tiembla y se pone roja) y a los 1,3 s la máquina se rompe: la pantalla se raja,
- * chispas, humo, «ERROR», cartel de «Fuera de servicio» y «Guardá algo para el 18/12». El botón pasa a «Arreglar la máquina».
+ * Si llega a 100 y no soltás: sobrecarga (tiembla y se pone roja) y a los 1,3 s, K.O.: «¡Cuidado, que lo noqueás al Momo!»,
+ * sacudón, «K.O.» y «Lo dormiste en 0:45». Easter egg: 45 s seguidos apretando = «Aguantaste más que Momo.». Sin imágenes de Momo.
  * El historial se guarda en el teléfono (localStorage). Con movimiento reducido solo cambian los números.
  * Lógica en scripts/golpe.ts.
  */
@@ -28,11 +28,10 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
     <p class="capitulo"><span>07</span> Cargá el golpe</p>
     <h2 id="golpe-titulo" class="titulo display">Cargá<br />el golpe</h2>
     <p class="golpe__reto"><span>Reto:</span> clavalo en <strong>99</strong></p>
-    <p class="golpe__ayuda">Mantené apretado el botón<span class="golpe__teclado"> (o la barra espaciadora)</span> y soltá justo en 99. Si llega a 100, te pasaste. Y si no soltás… mejor no.</p>
+    <p class="golpe__ayuda">Mantené apretado el botón<span class="golpe__teclado"> (o la barra espaciadora)</span> y soltá justo en 99. Si llega a 100, te pasaste. Y si no soltás… cuidado.</p>
 
     <div class="golpe__maquina">
       <div class="golpe__medidor" aria-hidden="true" data-golpe-medidor><span data-golpe-barra></span><i class="golpe__marca"></i></div>
-      <p class="golpe__cartel" data-golpe-cartel hidden>Fuera de servicio</p>
     </div>
     <button class="golpe__boton" type="button" data-golpe-boton aria-describedby="golpe-resultado">
       <span data-golpe-texto>Mantené apretado</span>
@@ -52,7 +51,6 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
     </div>
   </div>
 
-  <svg class="golpe__grietas" aria-hidden="true" data-golpe-grietas></svg>
   <div class="golpe__chispas" aria-hidden="true" data-golpe-chispas></div>
 </section>
 
@@ -87,28 +85,12 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
     .golpe:global(.sobrecarga) .golpe__numero { animation: golpe-temblor .05s linear infinite; }
   }
   @keyframes golpe-temblor { 0% { translate: 0 0; } 25% { translate: 3px -2px; } 50% { translate: -3px 2px; } 75% { translate: 2px 2px; } 100% { translate: 0 0; } }
-  /* Rota */
-  .golpe:global(.rota) .golpe__medidor { border-style: dashed; border-color: #777; }
-  .golpe:global(.rota) .golpe__numero { color: var(--rojo); }
-  /* «ERROR» entra entero en 320 px: sin «de potencia» al lado y un poco más chico. */
-  .golpe:global(.rota) .golpe__unidad { display: none; }
-  .golpe:global(.rota) .golpe__numero { font-size: clamp(4.5rem, 20vw, 13rem); }
-  .golpe__cartel {
-    /* Por encima de las grietas (z 3) y las chispas (z 4), y corrido del punto de impacto para que se lea entero. */
-    position: absolute; right: 12%; top: -22px; margin: 0; padding: 8px 14px 6px; background: #f2e96b; color: #111; z-index: 5; white-space: nowrap;
-    font-family: var(--f-display); font-weight: 900; font-size: 1.25rem; line-height: 1; text-transform: uppercase; letter-spacing: .02em;
-    rotate: -6deg; box-shadow: 0 6px 18px rgba(0,0,0,.6);
-  }
-  .golpe__cartel::before, .golpe__cartel::after { content: ""; position: absolute; top: -6px; width: 34px; height: 12px; background: rgba(255,255,255,.55); }
-  .golpe__cartel::before { left: -8px; rotate: -30deg; }
-  .golpe__cartel::after { right: -8px; rotate: 30deg; }
-  .golpe__cartel[hidden] { display: none; }
+  /* K.O.: «K.O.» entra entero en 320 px, sin «de potencia» al lado. */
+  .golpe:global(.ko) .golpe__numero { color: var(--rojo); }
+  .golpe:global(.ko) .golpe__unidad { display: none; }
   .golpe__extra { margin: 6px 0 0; min-height: 1.4em; font-weight: 800; font-size: 1.2rem; }
-  .golpe__grietas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
-  .golpe__grietas :global(path) { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
   .golpe__chispas { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
   .golpe__chispas :global(.chispa) { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ffd34d; box-shadow: 0 0 8px 2px #ff8a00; }
-  .golpe__chispas :global(.humo) { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: radial-gradient(circle, rgba(170,170,170,.55), transparent 70%); filter: blur(6px); }
 
   .golpe__boton {
     margin-top: 18px; min-height: 64px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--rojo); color: #000;
@@ -139,5 +121,5 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
   .golpe__lista :global(li.clavado) { background: var(--rojo); border-color: var(--rojo); color: #000; }
   .golpe__lista :global(li.pasado) { color: #9a9a9a; text-decoration: line-through; }
   .golpe__lista :global(li.cerca) { border-color: var(--rojo); }
-  .golpe__lista :global(li.rota) { background: #f2e96b; border-color: #f2e96b; color: #111; font-size: 1.2rem; padding-top: 11px; }
+  .golpe__lista :global(li.ko) { background: #000; border-color: var(--rojo); color: var(--rojo); }
 </style>

@@ -1,7 +1,8 @@
 // Pruebas de celular y escritorio en WebKit (Safari) y Chromium (Edge), a 375, 390, 768 y 1440 px.
 // Cubre: Modo pelea (píxeles reales de la foto con guantes en pantalla), pincel con el dedo (sobre Mauro no scrollea,
 // fuera sí), menú (abrir, ir a cada capítulo, cerrar con X / Escape / atrás, después de scrollear y dentro de un pin),
-// «Cargá el golpe» y que no haya scroll horizontal.
+// «Cargá el golpe» (K.O. y easter egg de 45 s con --aguante), lo de después de la pelea (sello GANADOR, victoria del estadio,
+// cuotas y K.O. en Cara a cara, reloj de los 45 s, «Seguí bajando», WhatsApp, /antes) y que no haya scroll horizontal.
 // Necesita `npm run preview` corriendo. Uso: node scripts/pruebas.mjs [--motores=webkit,chromium] [--anchos=375,390]
 import { webkit, chromium } from 'playwright-core';
 import sharp from 'sharp';
@@ -182,7 +183,7 @@ async function probar(motor, ancho) {
     let fallos = [];
     for (const id of ids) {
       if (!(await visible()).ok) { await tocar(abrir); await espera(450); }
-      await tocar(page.locator(`[data-menu] a[href="#${id}"]`));
+      await tocar(page.locator(`[data-menu] .menu__lista a[href="#${id}"]`));
       await espera(2600);
       const r = await page.evaluate((i) => {
         const el = document.getElementById(i);
@@ -221,6 +222,39 @@ async function probar(motor, ancho) {
     }
   }
 
+  /* ---------- Después de la pelea ---------- */
+  const alInicio = async (id) => page.evaluate((i) => { const s = document.getElementById(i); const c = s.parentElement?.classList.contains('pin-spacer') ? s.parentElement : s; return c.getBoundingClientRect().top + scrollY; }, id);
+  await page.evaluate(() => window.scrollTo(0, 0)); await espera(500);
+  const hero = await page.evaluate(() => ({ sello: getComputedStyle(document.querySelector('[data-sello]')).opacity, linea: document.querySelector('.hero__resultado')?.textContent?.trim(), titulo: document.title }));
+  ok(motor, ancho, 'Hero: sello GANADOR y «KO técnico · 0:45»', hero.sello === '1' && /KO técnico · 0:45/.test(hero.linea) && /ganó por KO en 45 segundos/.test(hero.titulo), JSON.stringify(hero));
+
+  const est = await alInicio('estadio');
+  await page.evaluate((y) => window.scrollTo(0, y + innerHeight * 3.15), est); await espera(1800);
+  const victoria = await page.evaluate(() => ({ clase: document.getElementById('estadio').classList.contains('victoria'), ganador: getComputedStyle(document.querySelector('[data-estadio-ganador]')).opacity }));
+  ok(motor, ancho, 'Estadio: al final, victoria y «GANADOR»', victoria.clase && victoria.ganador === '1', JSON.stringify(victoria));
+  // «Seguí bajando»: dentro de un pin, a los 2 s quieto aparece; al scrollear se va.
+  await page.evaluate((y) => window.scrollTo(0, y + innerHeight * 1.2), est); await espera(2800);
+  const hintSi = await page.evaluate(() => document.querySelector('.segui')?.classList.contains('visible'));
+  await page.mouse.wheel(0, 60); await espera(300);
+  const hintNo = await page.evaluate(() => document.querySelector('.segui')?.classList.contains('visible'));
+  await espera(1500); // que Lenis termine el scroll suave de la rueda (si no, pisa el salto siguiente)
+  ok(motor, ancho, '«Seguí bajando»: aparece a los 2 s quieto en un pin y se va al scrollear', hintSi === true && hintNo === false, JSON.stringify({ hintSi, hintNo }));
+
+  await page.evaluate(() => { const r = document.querySelector('[data-cara-ring]'); window.scrollTo(0, r.getBoundingClientRect().top + scrollY + r.offsetHeight / 2 - innerHeight * 0.5); }); await espera(1500);
+  const cara = await page.evaluate(() => ({ ko: getComputedStyle(document.querySelector('[data-cara-ko]')).opacity, cuotas: document.querySelector('.cara__apuestas')?.textContent.includes('1.35') && document.querySelector('.cara__apuestas')?.textContent.includes('2.70') }));
+  ok(motor, ancho, 'Cara a cara: cuotas 1.35 / 2.70 y sello «K.O. 0:45»', cara.ko === '1' && cara.cuotas, JSON.stringify(cara));
+
+  const ko = await alInicio('ko');
+  const reloj = [];
+  for (const f of [0, 0.4, 1]) {
+    await page.evaluate(([y, ff]) => window.scrollTo(0, y + innerHeight * 0.9 * ff + 1), [ko, f]); await espera(900);
+    reloj.push(await page.evaluate(() => ({ t: document.querySelector('[data-ko-reloj]').textContent, m: document.querySelectorAll('[data-momento].visible').length, ko: getComputedStyle(document.querySelector('[data-ko-sello]')).opacity, remate: getComputedStyle(document.querySelector('[data-ko-remate]')).opacity })));
+  }
+  ok(motor, ancho, 'Los 45 segundos: el reloj va de 0:00 a 0:45 con los 5 momentos y el K.O.',
+    reloj[0].t === '0:00' && reloj[1].t !== '0:00' && reloj[1].t !== '0:45' && reloj[2].t === '0:45' && reloj[2].m === 5 && reloj[2].ko === '1' && Number(reloj[2].remate) > 0.9, JSON.stringify(reloj));
+  const extras = await page.evaluate(() => ({ wa: document.querySelector('.ko__whatsapp')?.href, pronto: !!document.querySelector('.ko__pronto a[href*="kick.com"]'), antes: [...document.querySelectorAll('a[href="/antes/"]')].length, hablemos: !!document.querySelector('a[data-evento="Hablemos"][href="https://triweb.com.ar"]') }));
+  ok(motor, ancho, 'WhatsApp, video pronto + Kick, links a /antes y «Hablemos»', /^https:\/\/wa\.me\/\?text=.*maurito\.triweb\.com\.ar/.test(extras.wa ?? '') && extras.pronto && extras.antes >= 2 && extras.hablemos, JSON.stringify(extras));
+
   /* ---------- Cargá el golpe ---------- */
   const boton = page.locator('[data-golpe-boton]');
   await page.evaluate(() => document.getElementById('golpe').scrollIntoView());
@@ -257,20 +291,33 @@ async function probar(motor, ancho) {
     const pasado = await page.evaluate(() => ({ n: document.querySelector('[data-golpe-numero]').textContent, v: document.querySelector('[data-golpe-veredicto]').textContent, total: document.querySelectorAll('[data-golpe-lista] li').length }));
     ok(motor, ancho, 'Reto del 99: apretar de más da 100 y «Te pasaste»', pasado.n === '100' && /pasaste/.test(pasado.v) && pasado.total >= 2, JSON.stringify(pasado));
 
-    // Mantener en 100 sin soltar: la máquina se rompe; el próximo toque la arregla.
-    await page.mouse.down(); await espera(4600); // se rompe a los 3,3 s y la animación del número termina ~0,4 s después
-    const rota = await page.evaluate(() => ({ n: document.querySelector('[data-golpe-numero]').textContent, v: document.querySelector('[data-golpe-veredicto]').textContent, cartel: !document.querySelector('[data-golpe-cartel]').hidden, chip: document.querySelector('[data-golpe-lista] li')?.textContent }));
+    // Mantener en 100 sin soltar: K.O. (a los 3,3 s). Al soltar queda en pantalla; el próximo golpe lo limpia.
+    await page.mouse.down(); await espera(4200);
+    const nock = await page.evaluate(() => ({ n: document.querySelector('[data-golpe-numero]').textContent, v: document.querySelector('[data-golpe-veredicto]').textContent, e: document.querySelector('[data-golpe-extra]').textContent, chip: document.querySelector('[data-golpe-lista] li')?.textContent }));
+    if (args.aguante && motor === 'chromium' && ancho === 1440) {
+      await espera(42000);
+      const egg = await page.evaluate(() => document.querySelector('[data-golpe-extra]').textContent);
+      ok(motor, ancho, 'Easter egg: 45 s apretando = «Aguantaste más que Momo.»', egg === 'Aguantaste más que Momo.', egg);
+    }
     await page.mouse.up(); await espera(300);
-    ok(motor, ancho, 'No soltar en 100 rompe la máquina (ERROR, cartel, ROTA en el historial)', rota.n === 'ERROR' && /Rompiste/.test(rota.v) && rota.cartel && rota.chip === 'ROTA', JSON.stringify(rota));
-    await page.mouse.down(); await espera(80); await page.mouse.up(); await espera(300);
-    const arreglada = await page.evaluate(() => ({ rota: document.querySelector('[data-golpe]').classList.contains('rota'), n: document.querySelector('[data-golpe-numero]').textContent, grietas: document.querySelectorAll('[data-golpe-grietas] path').length }));
-    ok(motor, ancho, 'Un toque arregla la máquina', !arreglada.rota && arreglada.n === '0' && arreglada.grietas === 0, JSON.stringify(arreglada));
+    ok(motor, ancho, 'No soltar en 100 = K.O. («¡Cuidado, que lo noqueás al Momo!», «Lo dormiste en 0:45», K.O. en el historial)', nock.n === 'K.O.' && /noqueás al Momo/.test(nock.v) && nock.e === 'Lo dormiste en 0:45' && nock.chip === 'K.O.', JSON.stringify(nock));
+    await page.mouse.down(); await espera(300); await page.mouse.up(); await espera(300);
+    const limpio = await page.evaluate(() => ({ ko: document.querySelector('[data-golpe]').classList.contains('ko'), n: document.querySelector('[data-golpe-numero]').textContent }));
+    ok(motor, ancho, 'El golpe siguiente saca el K.O.', !limpio.ko && /^\d+$/.test(limpio.n), JSON.stringify(limpio));
   }
 
   /* ---------- Generales ---------- */
   const anchoPagina = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   ok(motor, ancho, 'Sin scroll horizontal', anchoPagina.sw <= anchoPagina.cw, JSON.stringify(anchoPagina));
   ok(motor, ancho, 'Sin errores de JavaScript', errores.length === 0, errores.slice(0, 3).join(' | '));
+
+  /* ---------- /antes ---------- */
+  const errAntes = [];
+  page.on('pageerror', (e) => errAntes.push(e.message));
+  const resp = await page.goto(new globalThis.URL('/antes/', URL).href, { waitUntil: 'networkidle' });
+  await espera(1500);
+  const antes = await page.evaluate(() => ({ barra: document.querySelector('.antes-barra')?.textContent.trim(), volver: document.querySelector('.antes-barra a')?.getAttribute('href'), robots: document.querySelector('meta[name="robots"]')?.content, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+  ok(motor, ancho, '/antes: barra fija, link a /, noindex y sin errores', resp?.status() === 200 && /antes de la pelea/.test(antes.barra ?? '') && antes.volver === '/' && /noindex/.test(antes.robots ?? '') && antes.sw <= antes.cw && errAntes.length === 0, JSON.stringify({ status: resp?.status(), ...antes, errAntes }));
   await browser.close();
 }
 

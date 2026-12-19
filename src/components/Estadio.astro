@@ -1,11 +1,12 @@
 ---
 import { Picture } from 'astro:assets';
 import estadio from '../assets/escenas/ring-estadio.jpg';
-import { evento } from '../data/site';
+import { evento, resultado } from '../data/site';
 /*
  * La entrada al estadio. El lienzo 3D (scripts/estadio) baja en grúa desde la tribuna hasta el borde del ring
  * mientras la sección queda fija. Sin WebGL o con movimiento reducido se ve la foto del estadio.
  * Los textos son HTML real: repiten lo que muestra la escena para lectores de pantalla.
+ * Al final del scroll: victoria (flash, «GANADOR», Mauro con el cinturón, focos, flashes de cámaras y confeti).
  */
 ---
 <section class="estadio" id="estadio" aria-labelledby="estadio-titulo" data-estadio data-capitulo="La entrada" data-capitulo-n="02">
@@ -22,6 +23,7 @@ import { evento } from '../data/site';
     />
     <canvas class="estadio__lienzo" data-estadio-lienzo aria-hidden="true"></canvas>
     <div class="estadio__velo" aria-hidden="true"></div>
+    <div class="estadio__flash" aria-hidden="true" data-estadio-flash></div>
 
     <div class="estadio__textos">
       <h2 id="estadio-titulo" class="estadio__texto estadio__texto--1" data-texto-estadio>
@@ -36,7 +38,8 @@ import { evento } from '../data/site';
       <p class="estadio__texto estadio__texto--3" data-texto-estadio>
         <span class="estadio__chico">Esquina roja</span>
         <span class="estadio__grande display">Mauro Stendel</span>
-        <span class="estadio__chico">Su debut en el ring</span>
+        <span class="estadio__ganador display" data-estadio-ganador>Ganador</span>
+        <span class="estadio__chico">Debut en el ring: {resultado.metodo} en {resultado.tiempo}</span>
       </p>
     </div>
   </div>
@@ -63,6 +66,14 @@ import { evento } from '../data/site';
   .estadio__texto--3 { left: auto; right: 0; text-align: right; }
   .estadio__texto--3 .estadio__chico:first-child { color: var(--rojo); font-weight: 800; }
   .estadio__texto--3 .estadio__grande { color: #fff; }
+  .estadio__ganador {
+    justify-self: end; margin: 2px 0 4px; padding: .1em .3em 0; font-size: clamp(2.4rem, 8vw, 5rem); line-height: 1;
+    text-transform: uppercase; color: var(--rojo); border: .08em solid var(--rojo); border-radius: .1em; rotate: -6deg;
+    background: rgba(0,0,0,.4); text-shadow: none;
+  }
+  .estadio__flash { position: absolute; inset: 0; z-index: 3; background: #fff; opacity: 0; pointer-events: none; }
+  /* Con 3D, «GANADOR» aparece recién con la victoria (main.ts). */
+  :global(html.anim-listo) .estadio:not(:global(.sin-3d)):not(:global(.victoria)) .estadio__ganador { opacity: 0; }
 
   /* Con animación los textos aparecen de a uno (main.ts); sin animación se apilan visibles. */
   :global(html.anim-listo) .estadio:not(:global(.sin-3d)) .estadio__texto { opacity: 0; }
@@ -70,4 +81,5 @@ import { evento } from '../data/site';
   .estadio:global(.sin-3d) .estadio__marco { height: auto; min-height: 100svh; }
   .estadio:global(.sin-3d) .estadio__texto { position: relative; }
   .estadio:global(.sin-3d) .estadio__texto--3 { text-align: left; }
+  .estadio:global(.sin-3d) .estadio__ganador { justify-self: start; }
 </style>

@@ -3,7 +3,7 @@ import { Picture, getImage } from 'astro:assets';
 import calle from '../assets/hero/mauro-remera-recorte.png';
 import pelea from '../assets/hero/mauro-boxeo-recorte.png';
 import guantes from '../assets/hero/mauro-guantes-recorte.png';
-import { evento } from '../data/site';
+import { evento, resultado } from '../data/site';
 
 /*
  * Las tres fotos están ALINEADAS: mismo lienzo (765×1024), misma escala y la cara en el mismo lugar.
@@ -77,12 +77,19 @@ const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
         <span class="hero__linea">¿Quién es<span class="hero__tachon" aria-hidden="true"></span></span>
         <span class="hero__linea">el pibe este?<span class="hero__tachon" aria-hidden="true"></span></span>
       </p>
-      <h1 class="hero__nombre display" data-nombre>
-        <span class="visualmente-oculto">La respuesta: </span>
-        <span class="hero__nombre-1">Mauro</span>
-        <span class="hero__nombre-2">Stendel</span>
-      </h1>
-      <p class="hero__bajada"><strong>Vs Momo</strong> · {evento.fechaTexto} · {evento.sede}</p>
+      <div class="hero__titular">
+        <h1 class="hero__nombre display" data-nombre>
+          <span class="visualmente-oculto">La respuesta: </span>
+          <span class="hero__nombre-1">Mauro</span>
+          <span class="hero__nombre-2">Stendel</span>
+          <span class="visualmente-oculto">, ganador.</span>
+        </h1>
+        <p class="hero__sello display" aria-hidden="true" data-sello>Ganador</p>
+      </div>
+      <p class="hero__bajada" data-bajada>
+        <strong class="hero__resultado">{resultado.metodo} · {resultado.tiempo} · {evento.nombre}</strong>
+        <span>Vs Momo · 18/12/2026 · {evento.sede}</span>
+      </p>
     </div>
 
     <button class="hero__modo" type="button" data-modo aria-pressed="false">
@@ -193,8 +200,19 @@ const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
   .hero__nombre { margin: 8px 0 0; text-transform: uppercase; font-size: clamp(4.6rem, 22vw, 11rem); }
   .hero__nombre-1, .hero__nombre-2 { display: block; }
   .hero__nombre-2 { color: var(--rojo); }
-  .hero__bajada { margin: 12px 0 0; font-size: 1rem; color: #e6e6e6; max-width: 40ch; }
-  .hero__bajada strong { color: #fff; }
+  .hero__titular { position: relative; width: fit-content; }
+  /* Sello «GANADOR»: cae encima del nombre, rotado, con textura de tinta gastada. */
+  .hero__sello {
+    position: absolute; left: 46%; bottom: -2%; z-index: 2; margin: 0; padding: .12em .28em .02em; white-space: nowrap;
+    font-size: clamp(2.3rem, 11vw, 4.4rem); line-height: 1; text-transform: uppercase; letter-spacing: .02em;
+    color: var(--rojo); border: .09em solid var(--rojo); border-radius: .12em; rotate: -11deg;
+    background: rgba(0, 0, 0, .35); box-shadow: 0 0 0 .04em rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.5);
+    -webkit-mask-image: repeating-linear-gradient(-35deg, #000 0 7px, rgba(0,0,0,.82) 7px 9px), radial-gradient(circle at 30% 60%, #000 60%, rgba(0,0,0,.7));
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    mask-image: repeating-linear-gradient(-35deg, #000 0 7px, rgba(0,0,0,.82) 7px 9px), radial-gradient(circle at 30% 60%, #000 60%, rgba(0,0,0,.7));
+  }
+  .hero__bajada { margin: 22px 0 0; font-size: 1rem; color: #e6e6e6; max-width: 44ch; display: grid; gap: 2px; }
+  .hero__resultado { color: #fff; font-size: 1.125rem; font-weight: 800; }
 
   .hero__modo {
     position: relative; z-index: 4; grid-row: 3; justify-self: start;
@@ -225,4 +243,5 @@ const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
   :global(html.anim) .hero__tachon { transform: scaleX(0); }
   :global(html.anim) .hero__pregunta { opacity: 0; }
   :global(html.anim) .hero__nombre { opacity: 0; }
+  :global(html.anim) .hero__sello, :global(html.anim) .hero__bajada { opacity: 0; }
 </style>

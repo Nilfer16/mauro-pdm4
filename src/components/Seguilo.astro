@@ -1,12 +1,12 @@
 ---
-import { redes } from '../data/site';
+import { redes, triweb } from '../data/site';
 ---
 <section class="seguilo" id="seguilo" aria-labelledby="seguilo-titulo" data-seguilo data-capitulo="Seguilo" data-capitulo-n="09">
   <div class="seguilo__grid contenedor">
     <div>
       <p class="capitulo"><span>09</span> Seguilo</p>
       <h2 id="seguilo-titulo" class="titulo display">Seguilo</h2>
-      <p class="seguilo__bajada">Antes del 18/12, todo pasa en sus redes.</p>
+      <p class="seguilo__bajada">Ganó en 45 segundos. Lo que sigue, en sus redes.</p>
     </div>
     <ul class="seguilo__redes">
       {redes.map((r) => (
@@ -20,6 +20,13 @@ import { redes } from '../data/site';
       ))}
     </ul>
   </div>
+  <aside class="triweb contenedor" aria-label="Quién hizo esta página">
+    <p class="triweb__texto">Esta página la hizo <strong>TriWeb</strong>. ¿Querés una así para tu proyecto?</p>
+    <div class="triweb__acciones">
+      <a class="boton" href={triweb.web} rel="noopener" target="_blank" data-evento="Hablemos">Hablemos</a>
+      <a class="triweb__ig" href={triweb.instagram} rel="noopener" target="_blank">{triweb.usuario} en Instagram</a>
+    </div>
+  </aside>
 </section>
 
 <style>
@@ -37,5 +44,13 @@ import { redes } from '../data/site';
   .seguilo__flecha { font-size: 1.4rem; color: var(--rojo); transition: translate .25s ease; }
   .seguilo__redes a:hover .seguilo__red { color: var(--rojo); translate: 8px 0; }
   .seguilo__redes a:hover .seguilo__flecha { translate: 6px 0; }
-  @media (min-width: 960px) { .seguilo__grid { grid-template-columns: 1fr 1.2fr; gap: 64px; } }
+  .triweb { margin-top: 56px; display: grid; gap: 16px; padding-block: 24px; border-top: 1px solid #1f1f1f; }
+  .triweb__texto { margin: 0; font-size: 1.125rem; color: #e6e6e6; max-width: 46ch; }
+  .triweb__texto strong { color: #fff; }
+  .triweb__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .triweb__ig { color: #cfcfcf; min-height: 44px; display: inline-flex; align-items: center; }
+  @media (min-width: 960px) {
+    .seguilo__grid { grid-template-columns: 1fr 1.2fr; gap: 64px; }
+    .triweb { grid-template-columns: 1fr auto; align-items: center; }
+  }
 </style>

@@ -21,11 +21,11 @@ const todos = { 375: 812, 390: 844, 768: 1024, 1440: 900 };
 const anchos = (args.anchos ? String(args.anchos).split(',').map(Number) : Object.keys(todos).map(Number)).map((w) => [w, todos[w] ?? 900]);
 // [nombre, id, desplazamiento en pantallas desde el inicio de la sección]
 const tomas = [
-  ['02-estadio-tribuna', 'estadio', 0.15], ['02-estadio-ring', 'estadio', 2.45],
+  ['02-estadio-tribuna', 'estadio', 0.15], ['02-estadio-ring', 'estadio', 2.45], ['02-estadio-victoria', 'estadio', 3.15],
   ['03-rounds', 'historia', 0.1], ['03-rounds-final', 'historia', 0.95],
   ['04-numeros', 'numeros', 0.25], ['05-miedo', 'la-pelea', 0.2], ['05-miedo-venda', 'la-pelea', 1.3],
   ['06-cara-a-cara', 'cara-a-cara', 0.55], ['07-golpe', 'golpe', 0.2],
-  ['08-noche', 'noche', 0], ['09-seguilo', 'seguilo', 0], ['10-pie', 'pie', 0],
+  ['08-ko-reloj', 'ko', 0.36], ['08-ko-final', 'ko', 0.88], ['08-ko-clip', 'ko', 1.35], ['09-seguilo', 'seguilo', 0], ['10-pie', 'pie', 0],
 ];
 
 let browser;
@@ -90,9 +90,9 @@ for (const [w, h] of anchos) {
     return o;
   });
   for (const [nombre, id, pantallas] of tomas) {
-    if (reduce && nombre === '02-estadio-ring') continue;
+    if (reduce && nombre.startsWith('02-estadio-') && nombre !== '02-estadio-tribuna') continue;
     await page.evaluate((y) => window.scrollTo(0, y), tops[id] + pantallas * h);
-    await espera(nombre.startsWith('02') || nombre.startsWith('09') ? 3200 : 1300);
+    await espera(nombre.startsWith('02') || nombre.startsWith('09') || nombre.startsWith('08') ? 3200 : 1300);
     await toma(nombre);
   }
   const medidas = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));

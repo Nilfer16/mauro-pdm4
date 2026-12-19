@@ -22,5 +22,8 @@ const trabajos = [
   // en el encuadre final ocupa casi media pantalla del celular y con 612 px se veía pixelado.
   sharp(src('hero/mauro-guantes-recorte.png'))
     .webp({ quality: 92, alphaQuality: 100, smartSubsample: true }).toFile(path.join(out, 'mauro-guantes.webp')),
+  // Mauro levantando el cinturón (final del estadio, 864×1152). Editada con IA a partir de una foto real; cinturón genérico.
+  sharp(src('fotos/mauro-cinturon-recorte.png'))
+    .webp({ quality: 90, alphaQuality: 100, smartSubsample: true }).toFile(path.join(out, 'mauro-cinturon.webp')),
 ];
 for (const r of await Promise.all(trabajos)) console.log(`${r.width}×${r.height}`, Math.round(r.size / 1024) + ' KB');

@@ -1,5 +1,5 @@
 ---
-import { evento, capitulos, redes } from '../data/site';
+import { capitulos, redes } from '../data/site';
 const links = capitulos.slice(1);
 /*
  * Barra fija + menú a pantalla completa (debajo de 1360 px).
@@ -16,7 +16,7 @@ const links = capitulos.slice(1);
     {links.map((l) => <li><a href={`#${l.id}`} data-link-cap>{l.nombre}</a></li>)}
   </ul>
 
-  <a class="nav__cta" href={evento.transmision.url} rel="noopener" target="_blank">Verla en Kick</a>
+  <a class="nav__cta" href="#ko">Ver el K.O.</a>
 
   <button class="nav__boton" type="button" aria-expanded="false" aria-controls="menu-celular" data-abrir>
     <span class="visualmente-oculto">Abrir el menú</span>
@@ -38,7 +38,8 @@ const links = capitulos.slice(1);
     ))}
   </ol>
   <div class="menu__pie">
-    <a class="boton" href={evento.transmision.url} rel="noopener" target="_blank">Verla en Kick</a>
+    <a class="boton" href="#ko" data-ir>Ver el K.O.</a>
+    <a class="menu__antes" href="/antes/">Ver cómo era antes de la pelea</a>
     <ul class="menu__redes">
       {redes.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.red} <span>{r.usuario}</span></a></li>)}
     </ul>
@@ -98,6 +99,7 @@ const links = capitulos.slice(1);
   .menu__n { font-family: var(--f-texto); font-size: 1rem; font-weight: 800; color: var(--rojo); min-width: 2.2ch; }
   .menu__pie { margin-top: auto; padding: 16px 0 16px; display: grid; gap: 10px; }
   .menu__pie .boton { justify-self: start; font-size: 1rem; }
+  .menu__antes { justify-self: start; color: #cfcfcf; font-size: 1rem; min-height: 44px; display: inline-flex; align-items: center; }
   .menu__redes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
   .menu__redes a { display: inline-block; padding: 10px 0; min-height: 44px; font-weight: 800; text-decoration: none; }
   .menu__redes span { color: #bdbdbd; font-weight: 600; }
