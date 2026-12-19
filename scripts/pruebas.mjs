@@ -24,6 +24,8 @@ const ok = (motor, ancho, prueba, paso, detalle = '') => {
  *  Se ocultan antes las indicaciones rojas («Pasá el dedo», pista) para no contarlas. */
 async function rojosEnFigura(page) {
   await page.evaluate(() => document.querySelectorAll('[data-pista], [data-dedo-pista]').forEach((e) => e.classList.add('oculta')));
+  // Figura siempre en el mismo lugar de la pantalla (si no, tocar el botón la corre según el alto de la ventana).
+  await page.evaluate(() => { const r = document.querySelector('[data-revelar]').getBoundingClientRect(); window.scrollTo(0, Math.max(0, r.top + scrollY - 4)); });
   await espera(450);
   const c = await page.locator('[data-revelar]').boundingBox();
   const caja = { x: c.x, y: c.y + c.height * 0.45, width: c.width, height: c.height * 0.22 };
@@ -312,6 +314,24 @@ async function probar(motor, ancho) {
   const anchoPagina = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   ok(motor, ancho, 'Sin scroll horizontal', anchoPagina.sw <= anchoPagina.cw, JSON.stringify(anchoPagina));
   ok(motor, ancho, 'Sin errores de JavaScript', errores.length === 0, errores.slice(0, 3).join(' | '));
+
+  /* ---------- Pastilla «Actualizada después de la pelea» ---------- */
+  await page.goto(URL, { waitUntil: 'networkidle' }); await espera(2500);
+  const pil = await page.evaluate(() => {
+    const e = document.querySelector('[data-pastilla]'); if (!e || e.hidden) return { ok: false };
+    const r = e.getBoundingClientRect(), l = e.querySelector('a'), x = e.querySelector('button').getBoundingClientRect();
+    return { visible: getComputedStyle(e).opacity === '1', href: l.getAttribute('href'), dentro: r.left >= 0 && r.right <= innerWidth, unaLinea: r.height < 48, fs: parseFloat(getComputedStyle(l).fontSize), x: Math.round(Math.min(x.width, x.height)), debajoNav: r.top >= 60 };
+  });
+  ok(motor, ancho, 'Pastilla: visible, una línea, entra en pantalla, texto ≥ 14 px, X de 44 px, link a /antes', pil.visible && pil.href === '/antes/' && pil.dentro && pil.unaLinea && pil.fs >= 14 && pil.x >= 44 && pil.debajoNav, JSON.stringify(pil));
+  await page.click('.pastilla__link'); await page.waitForURL(/\/antes\/$/, { timeout: 8000 }).catch(() => {});
+  const fueAntes = page.url();
+  await page.click('.antes-barra a'); await page.waitForLoadState('networkidle'); await espera(2500);
+  const volvio = new globalThis.URL(page.url()).pathname;
+  await page.click('[data-pastilla-cerrar]'); await espera(500);
+  const cerrada = await page.evaluate(() => document.querySelector('[data-pastilla]').hidden);
+  await page.reload({ waitUntil: 'networkidle' }); await espera(2500);
+  const sigueCerrada = await page.evaluate(() => document.querySelector('[data-pastilla]').hidden);
+  ok(motor, ancho, 'Pastilla abre /antes, la franja de /antes vuelve a /, la X la cierra y no vuelve en la visita', /\/antes\/$/.test(fueAntes) && volvio === '/' && cerrada && sigueCerrada, JSON.stringify({ fueAntes, volvio, cerrada, sigueCerrada }));
 
   /* ---------- /antes ---------- */
   const errAntes = [];

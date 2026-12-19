@@ -1,0 +1,72 @@
+---
+/*
+ * Pastilla «Actualizada después de la pelea · Ver cómo era antes →», arriba y centrada, debajo de la barra.
+ * Aparece cuando termina la intro (evento intro:fin, o enseguida si la intro ya se vio). La X la cierra
+ * y no vuelve en esa visita (sessionStorage). En celular, texto corto en una línea y X de 44 px.
+ */
+const antes = `${import.meta.env.BASE_URL}antes/`;
+---
+<div class="pastilla" role="region" aria-label="Aviso" hidden data-pastilla>
+  <a class="pastilla__link" href={antes}>
+    <span class="pastilla__largo">Actualizada después de la pelea · </span><span class="pastilla__corto">Tras la pelea · </span><strong>Ver cómo era antes →</strong>
+  </a>
+  <button class="pastilla__x" type="button" data-pastilla-cerrar>
+    <span class="visualmente-oculto">Cerrar el aviso</span>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+  </button>
+</div>
+
+<script>
+  const p = document.querySelector<HTMLElement>('[data-pastilla]');
+  let cerrada = false;
+  try { cerrada = sessionStorage.getItem('pastilla-cerrada') === '1'; } catch { /* modo privado */ }
+  if (p && !cerrada) {
+    let mostrada = false;
+    const mostrar = (): void => {
+      if (mostrada) return;
+      mostrada = true;
+      p.hidden = false;
+      document.documentElement.classList.add('con-pastilla');
+      requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('visible')));
+    };
+    document.addEventListener('intro:fin', () => window.setTimeout(mostrar, 250));
+    // Si la intro no corre (ya vista o movimiento reducido) o el evento ya pasó: igual aparece.
+    const revisar = (): void => { if (!document.querySelector('[data-intro]')) window.setTimeout(mostrar, 400); };
+    if (document.readyState === 'complete') revisar(); else window.addEventListener('load', revisar);
+    window.setTimeout(mostrar, 5000);
+    p.querySelector('[data-pastilla-cerrar]')?.addEventListener('click', () => {
+      try { sessionStorage.setItem('pastilla-cerrada', '1'); } catch { /* modo privado */ }
+      p.classList.remove('visible');
+      document.documentElement.classList.remove('con-pastilla');
+      window.setTimeout(() => { p.hidden = true; }, 250);
+    });
+  }
+</script>
+
+<style>
+  .pastilla {
+    position: fixed; z-index: 55; left: 50%; top: calc(var(--alto-nav) + env(safe-area-inset-top) + 8px);
+    display: flex; align-items: center; max-width: calc(100vw - 20px);
+    translate: -50% -10px; opacity: 0; transition: opacity .3s ease, translate .3s ease;
+    background: rgba(12,12,12,.92); border: 1px solid #3a3a3a; border-radius: 999px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  }
+  .pastilla[hidden] { display: none; }
+  .pastilla:global(.visible) { opacity: 1; translate: -50% 0; }
+  .pastilla__link {
+    display: block; padding: 9px 0 9px 14px; font-size: 14px; line-height: 1.2; color: #e6e6e6; text-decoration: none; white-space: nowrap;
+  }
+  .pastilla__link strong { color: #fff; font-weight: 800; }
+  .pastilla__link:hover strong { text-decoration: underline; }
+  .pastilla__corto { display: none; }
+  .pastilla__x {
+    flex: none; width: 44px; height: 44px; margin: -4px -2px -4px 0; display: grid; place-items: center;
+    background: transparent; border: 0; border-radius: 50%; color: #bdbdbd; cursor: pointer;
+  }
+  .pastilla__x:hover { color: #fff; }
+  @media (max-width: 560px) {
+    .pastilla__largo { display: none; }
+    .pastilla__corto { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pastilla { transition: none; } }
+</style>

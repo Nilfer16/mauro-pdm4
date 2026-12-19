@@ -25,7 +25,7 @@ export function initKo(reduceMotion: boolean): void {
   if (reduceMotion || !seccion || !pin || !reloj || !barra || !sello || !flash) return;
 
   seccion.classList.add('ko--anim');
-  gsap.set(sello, { translate: 'none', x: 0, y: 0, xPercent: -50, yPercent: -50 }); // GSAP maneja el centrado (si no, lo pasa a px)
+  gsap.set(sello, { translate: 'none', x: 0, y: 0 }); // el sello está en el flujo, al lado de «Round 1»
   let ko = false;
   let ultimo = -1;
 
@@ -43,7 +43,7 @@ export function initKo(reduceMotion: boolean): void {
       ko = true;
       gsap.timeline()
         .fromTo(flash, { opacity: 0.9 }, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 0)
-        .fromTo(sello, { opacity: 0, scale: 3.4, rotation: -30 }, { opacity: 1, scale: 1, rotation: -12, duration: 0.3, ease: 'power4.in' }, 0)
+        .fromTo(sello, { opacity: 0, scale: 3.4, rotation: -30 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.3, ease: 'power4.in' }, 0)
         .fromTo(pin, { x: 0, y: 0 }, { x: 14, y: -6, duration: 0.04, repeat: 11, yoyo: true, ease: 'none', clearProps: 'x,y' }, 0.28);
       if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.([80, 40, 160]); } catch { /* sin vibración */ }
     } else if (t < 0.97 && ko) {

@@ -51,10 +51,12 @@ const clip = armarClip(clipKO);
       <p class="capitulo"><span>08</span> Los 45 segundos</p>
       <h2 id="ko-titulo" class="visualmente-oculto">Los 45 segundos: {resultado.metodo} en el primer round</h2>
       <div class="ko__tablero">
-        <p class="ko__round display">Round {resultado.round}</p>
+        <div class="ko__cabeza">
+          <p class="ko__round display">Round {resultado.round}</p>
+          <p class="ko__sello display" aria-hidden="true" data-ko-sello>K.O.</p>
+        </div>
         <p class="ko__reloj display" role="timer" aria-label={`Tiempo de la pelea: ${resultado.tiempo}`} data-ko-reloj>{resultado.tiempo}</p>
         <div class="ko__barra" aria-hidden="true"><span data-ko-barra></span></div>
-        <p class="ko__sello display" aria-hidden="true" data-ko-sello>K.O.</p>
       </div>
       <ol class="ko__momentos" aria-label="Cómo fue">
         {momentos.map((m) => <li class:list={{ rojo: m.rojo }} data-momento>{m.texto}</li>)}
@@ -86,14 +88,16 @@ const clip = armarClip(clipKO);
   .ko__contenido { padding-block: calc(var(--alto-nav) + 20px) 32px; }
 
   .ko__tablero { position: relative; margin-top: 10px; }
+  /* El sello va arriba a la derecha, al lado de «Round 1»: nunca tapa los números del reloj. */
+  .ko__cabeza { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; width: min(100%, 640px); }
   .ko__round { margin: 0; font-size: clamp(2rem, 8vw, 3.4rem); line-height: 1; text-transform: uppercase; color: var(--rojo); letter-spacing: .02em; }
   .ko__reloj { margin: 0; font-size: clamp(7rem, 34vw, 15rem); line-height: .86; font-variant-numeric: tabular-nums; }
   .ko__barra { margin-top: 12px; width: min(100%, 640px); height: 12px; border: 1.5px solid #fff; border-radius: 999px; overflow: hidden; }
   .ko__barra span { display: block; height: 100%; width: 100%; background: var(--rojo); transform-origin: left center; transform: scaleX(1); }
   .ko__sello {
-    position: absolute; left: min(68%, 400px); top: 84%; z-index: 2; margin: 0; padding: .06em .22em 0;
-    font-size: clamp(3.8rem, 19vw, 8.5rem); line-height: 1; color: var(--rojo); border: .07em solid var(--rojo); border-radius: .08em;
-    rotate: -12deg; translate: -50% -50%; background: #0a0a0a; box-shadow: 0 0 0 .05em #0a0a0a, 0 14px 50px rgba(0,0,0,.8);
+    position: relative; z-index: 2; flex: none; margin: 0 0 6px; padding: .06em .22em 0;
+    font-size: clamp(2.4rem, 11vw, 4.6rem); line-height: 1; color: var(--rojo); border: .07em solid var(--rojo); border-radius: .08em;
+    rotate: -8deg; background: #0a0a0a; box-shadow: 0 0 0 .05em #0a0a0a, 0 14px 50px rgba(0,0,0,.8);
     background-image: repeating-linear-gradient(-35deg, transparent 0 9px, rgba(255,43,58,.08) 9px 11px);
   }
 
@@ -129,6 +133,5 @@ const clip = armarClip(clipKO);
     .ko__contenido > .capitulo { grid-column: 1 / -1; }
     .ko__tablero { grid-row: 2 / span 2; }
     .ko__momentos { margin-top: 0; }
-    .ko__sello { left: 50%; }
   }
 </style>
