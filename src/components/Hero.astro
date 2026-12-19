@@ -195,7 +195,7 @@ const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
   .hero__linea { position: relative; display: block; width: fit-content; white-space: nowrap; }
   .hero__tachon {
     position: absolute; left: -3%; top: 54%; width: 106%; height: clamp(3px, .6vw, 5px); border-radius: 3px;
-    background: var(--rojo); transform-origin: left center; rotate: -2.5deg; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+    background: var(--rojo); transform-origin: left center; rotate: -2.5deg;
   }
   .hero__nombre { margin: 8px 0 0; text-transform: uppercase; font-size: clamp(4.6rem, 22vw, 11rem); }
   .hero__nombre-1, .hero__nombre-2 { display: block; }
@@ -233,7 +233,12 @@ const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
     .hero__texto { position: absolute; left: 0; bottom: 5vh; margin: 0; max-width: 48vw; }
     .hero__nombre { font-size: clamp(6rem, 10vw, 11rem); }
     .hero__pregunta { font-size: clamp(2.6rem, 3.8vw, 3.8rem); }
-    .hero__linea { display: inline-block; }
+    /* Las dos frases van en la misma fila: una sola línea roja de punta a punta (con dos se montaban y dejaban una marca en el empalme). */
+    .hero__pregunta { position: relative; width: fit-content; }
+    .hero__linea { display: inline-block; position: static; }
+    .hero__linea + .hero__linea { margin-left: .3em; }
+    .hero__linea + .hero__linea .hero__tachon { display: none; }
+    .hero__linea:first-child .hero__tachon { left: -1.5%; width: 103%; }
     .hero__modo { position: absolute; right: var(--margen); bottom: 5vh; margin: 0; }
     .hero__bajar { position: absolute; right: var(--margen); bottom: calc(5vh + 64px); margin: 0; }
   }

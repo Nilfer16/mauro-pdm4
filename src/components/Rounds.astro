@@ -29,9 +29,6 @@ import { rounds } from '../data/site';
         ))}
       </ol>
     </div>
-    <ol class="rounds__dedos" aria-hidden="true">
-      {rounds.map((r) => <li data-dedo>{r.dedo}</li>)}
-    </ol>
   </div>
 </section>
 
@@ -61,19 +58,11 @@ import { rounds } from '../data/site';
   .rounds__item--final .rounds__titulo { color: var(--rojo-tinta); }
   .rounds__texto { margin: auto 0 0; padding-top: 22px; font-size: 1rem; max-width: 46ch; }
 
-  .rounds__dedos { display: none; }
 
   /* Con animación: una fila que corre de costado mientras la sección queda fija (main.ts). */
   :global(html.anim-listo) .rounds__marco { height: 100svh; min-height: 620px; padding-block: calc(var(--alto-nav) + 28px) 0; display: flex; flex-direction: column; }
   :global(html.anim-listo) .rounds__pista { flex: 1; display: flex; align-items: center; margin-top: 0; }
   :global(html.anim-listo) .rounds__lista { flex-wrap: nowrap; width: max-content; margin: 0; padding-inline: var(--margen) 40vw; gap: 28px; }
   :global(html.anim-listo) .rounds__item { flex: none; width: min(78vw, 440px); max-width: none; min-height: min(56svh, 400px); }
-  :global(html.anim-listo) .rounds__dedos {
-    position: absolute; left: var(--margen); right: var(--margen); bottom: 18px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none;
-    font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; color: #777;
-  }
-  .rounds__dedos li { transition: color .3s ease; }
   /* Decorativa: en pantallas angostas ocupaba dos líneas y se pegaba a las vendas. */
-  @media (max-width: 479px) { :global(html.anim-listo) .rounds__dedos { display: none; } }
-  .rounds__dedos :global(li.activo) { color: var(--rojo); }
 </style>

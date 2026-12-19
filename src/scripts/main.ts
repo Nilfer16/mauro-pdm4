@@ -120,16 +120,11 @@ function animarRounds(): void {
   const lista = $('[data-rounds-lista]');
   if (!seccion || !lista) return;
   const items = gsap.utils.toArray<HTMLElement>('[data-round]');
-  const dedos = gsap.utils.toArray<HTMLElement>('[data-dedo]');
   const distancia = (): number => Math.max(0, lista.scrollWidth - document.documentElement.clientWidth);
   const mover = gsap.to(lista, {
     x: () => -distancia(), ease: 'none',
     scrollTrigger: {
       trigger: seccion, start: 'top top', end: () => `+=${distancia()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true,
-      onUpdate: (st) => {
-        const i = Math.min(items.length - 1, Math.floor(st.progress * items.length));
-        dedos.forEach((d, j) => d.classList.toggle('activo', j === i));
-      },
     },
   });
   items.forEach((item) => {
