@@ -36,9 +36,9 @@ export function arrancarEstadio(o: OpcionesArranque): void {
         canvas: o.canvas,
         calidad,
         modo: o.modo,
-        fondo: '/3d/estadio-fondo.jpg',
-        figura: o.modo === 'entrada' ? '/3d/mauro-guantes.webp' : undefined,
-        figuraVictoria: o.modo === 'entrada' ? '/3d/mauro-cinturon.webp' : undefined,
+        fondo: import.meta.env.BASE_URL + '3d/estadio-fondo.jpg',
+        figura: o.modo === 'entrada' ? import.meta.env.BASE_URL + '3d/mauro-guantes.webp' : undefined,
+        figuraVictoria: o.modo === 'entrada' ? import.meta.env.BASE_URL + '3d/mauro-cinturon.webp' : undefined,
         alPrimerCuadro: () => o.seccion.classList.add('con-3d'),
       });
     } catch {

@@ -17,8 +17,12 @@ const antesEnLocal = {
   },
 };
 
+// Ruta base: «/» en Vercel. La copia de GitHub Pages (nilfer16.github.io/mauro-pdm4) se compila con BASE_PATH=/mauro-pdm4/.
+const BASE = process.env.BASE_PATH || '/';
+
 export default defineConfig({
   site: SITE_URL,
+  base: BASE,
   trailingSlash: 'ignore',
   integrations: [sitemap()],
   image: {

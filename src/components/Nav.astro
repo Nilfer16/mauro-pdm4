@@ -39,7 +39,7 @@ const links = capitulos.slice(1);
   </ol>
   <div class="menu__pie">
     <a class="boton" href="#ko" data-ir>Ver el K.O.</a>
-    <a class="menu__antes" href="/antes/">Ver cómo era antes de la pelea</a>
+    <a class="menu__antes" href={`${import.meta.env.BASE_URL}antes/`}>Ver cómo era antes de la pelea</a>
     <ul class="menu__redes">
       {redes.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.red} <span>{r.usuario}</span></a></li>)}
     </ul>
