@@ -62,8 +62,12 @@ import pelea from '../assets/fotos/pelea-golpe-fondo.jpg';
 <style>
   /* Contenido alineado arriba: el historial crece hacia abajo y el botón no se mueve debajo del dedo. */
   .golpe { position: relative; min-height: 100dvh; overflow: hidden; display: grid; align-items: start; isolation: isolate; }
-  .golpe__escena { position: absolute; inset: 0; z-index: -1; }
-  .golpe__escena :global(.golpe__foto) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 20%; }
+  .golpe__escena { position: absolute; inset: 0; z-index: -1; background: #000; }
+  /* Celular y tablet: la foto entera arriba (a su proporción), que se funde en negro hacia abajo; la interfaz va debajo, sobre fondo oscuro. */
+  .golpe__escena :global(.golpe__foto) {
+    position: absolute; inset: 0 0 auto auto; width: min(100%, 620px); height: auto; aspect-ratio: 979 / 901; object-fit: cover;
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%); mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  }
   /* En pantalla ancha la foto (casi cuadrada) no se estira: va entera, de alto completo, pegada a la derecha,
      y su borde izquierdo se funde en negro donde está la interfaz. */
   @media (min-width: 960px) {
@@ -74,7 +78,7 @@ import pelea from '../assets/fotos/pelea-golpe-fondo.jpg';
     }
   }
   /* Degradé suave: oscurece lo justo del lado de la interfaz y deja ver la foto (Mauro pegando, a la derecha). */
-  .golpe__escena::after { content: ; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.9), rgba(0,0,0,.68) 50%, rgba(0,0,0,.5)); }
+  .golpe__escena::after { content: ; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.5), transparent 16%); }
   @media (min-width: 960px) {
     .golpe__escena::after { background: linear-gradient(90deg, rgba(0,0,0,.25) 0%, transparent 55%), linear-gradient(to bottom, rgba(0,0,0,.4), transparent 20%); }
   }
@@ -82,6 +86,7 @@ import pelea from '../assets/fotos/pelea-golpe-fondo.jpg';
   .golpe__flash { position: absolute; inset: 0; background: var(--rojo); opacity: 0; z-index: 2; mix-blend-mode: screen; }
 
   .golpe__contenido { position: relative; padding-block: 120px 64px; }
+  @media (max-width: 959px) { .golpe__contenido { padding-block: min(58vw, 400px) 44px; } }
   .golpe__reto { margin: 14px 0 0; font-family: var(--f-display); font-weight: 900; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1; text-transform: uppercase; }
   .golpe__reto span { color: var(--rojo); }
   .golpe__reto strong { color: var(--rojo); }
@@ -144,6 +149,17 @@ import pelea from '../assets/fotos/pelea-golpe-fondo.jpg';
   .golpe__lista :global(li.cerca) { border-color: var(--rojo); }
   /* Todo el juego en una columna a la izquierda; el número va al lado del botón. Entra en una pantalla de 800 px. */
   .golpe__accion { display: block; }
+  /* Celular: botón y número en la misma fila; el veredicto baja a una fila entera. Así la sección entra en una pantalla. */
+  @media (max-width: 959px) {
+    .golpe__accion { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 16px; }
+    .golpe__accion .golpe__boton { margin-top: 0; flex: none; min-height: 58px; padding: 0 22px; font-size: 1.35rem; }
+    .golpe__accion .golpe__resultado { display: contents; }
+    .golpe__marcador { flex-direction: column; align-items: flex-start; gap: 0; }
+    .golpe__numero { font-size: clamp(3.6rem, 17vw, 5.5rem); line-height: .9; }
+    .golpe__veredicto, .golpe__extra { flex-basis: 100%; margin: 0; }
+    .golpe__veredicto { font-size: clamp(1.5rem, 6.4vw, 2.2rem); }
+    .golpe__historial { margin-top: 14px; }
+  }
   @media (min-width: 960px) {
     .golpe__contenido { padding-block: 92px 32px; }
     .golpe__panel { width: min(100%, 640px); }
