@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
  * - Al soltar: zoom, líneas de velocidad, sacudón, flash rojo, vibración (Android) y el veredicto:
  *   99 = «¡Clavado!», 100 = «Te pasaste», menos = «Te faltaron N».
  * - Si llega a 100 y NO soltás: sobrecarga (tiembla, se pone roja, «¡Se recalienta!») y a los 1,3 s, K.O.: flash, sacudón,
- *   estrellitas, el número queda en «K.O.», «¡Cuidado, que lo noqueás al Momo!» y «Lo dormiste en 0:45».
+ *   la pantalla se raja como un vidrio desde el medidor, chispas, el número queda en «K.O.», «¡Cuidado, que lo noqueás al Momo!» y «Lo dormiste en 0:45».
  * - Easter egg: si seguís apretando 45 s seguidos, «Aguantaste más que Momo.».
  * - Historial de los últimos golpes (más reciente primero), mejor golpe y clavados; se guarda en el teléfono.
  * Con movimiento reducido no hay efectos: solo números, textos y el cartel.
@@ -29,6 +29,52 @@ export const potenciaPara = (ms: number): number => {
 
 const azar = (a: number, b: number): number => a + Math.random() * (b - a);
 
+/** Grietas de vidrio roto desde (cx, cy): rayos quebrados con ramas y dos anillos irregulares. */
+function grietas(svg: SVGSVGElement, cx: number, cy: number, w: number, h: number): SVGPathElement[] {
+  const ns = 'http://www.w3.org/2000/svg';
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const caminos: string[] = [];
+  const largo = Math.max(w, h) * 0.75;
+  const rayos = 12;
+  for (let i = 0; i < rayos; i++) {
+    let a = (i / rayos) * Math.PI * 2 + azar(-0.2, 0.2);
+    let x = cx, y = cy;
+    const total = largo * azar(0.45, 1);
+    const pasos = 7;
+    let d = `M${cx.toFixed(1)} ${cy.toFixed(1)}`;
+    for (let p = 0; p < pasos; p++) {
+      a += azar(-0.35, 0.35);
+      x += Math.cos(a) * (total / pasos);
+      y += Math.sin(a) * (total / pasos);
+      d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+      if (p >= 1 && p <= 3 && Math.random() < 0.45) {
+        let ba = a + (Math.random() < 0.5 ? -1 : 1) * azar(0.5, 1), bx = x, by = y;
+        let rama = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+        for (let q = 0; q < 3; q++) { ba += azar(-0.3, 0.3); bx += Math.cos(ba) * total / 12; by += Math.sin(ba) * total / 12; rama += ` L${bx.toFixed(1)} ${by.toFixed(1)}`; }
+        caminos.push(rama);
+      }
+    }
+    caminos.unshift(d);
+  }
+  for (const r of [26, 64]) {
+    let d = '';
+    for (let k = 0; k <= 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      const rr = r * azar(0.8, 1.2);
+      d += `${k ? ' L' : 'M'}${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)}`;
+    }
+    caminos.push(d);
+  }
+  svg.replaceChildren();
+  return caminos.map((d, i) => {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('stroke-width', i < rayos ? '2' : '1.2');
+    svg.appendChild(p);
+    return p;
+  });
+}
+
 export function initGolpe(reduceMotion: boolean): void {
   const raiz = document.querySelector<HTMLElement>('[data-golpe]');
   const q = <T extends Element = HTMLElement>(s: string): T | null => raiz?.querySelector<T>(s) ?? null;
@@ -42,13 +88,14 @@ export function initGolpe(reduceMotion: boolean): void {
   const escena = q('[data-golpe-escena]');
   const lineas = q<SVGElement>('[data-golpe-lineas]');
   const flash = q('[data-golpe-flash]');
+  const svgGrietas = q<SVGSVGElement>('[data-golpe-grietas]');
   const chispas = q('[data-golpe-chispas]');
   const historial = q('[data-golpe-historial]');
   const lista = q('[data-golpe-lista]');
   const resumen = q('[data-golpe-resumen]');
   const borrar = q<HTMLButtonElement>('[data-golpe-borrar]');
   if (!raiz || !boton || !barra || !medidor || !numero || !texto || !veredicto || !extra || !escena || !lineas || !flash
-    || !chispas || !historial || !lista || !resumen || !borrar) return;
+    || !svgGrietas || !chispas || !historial || !lista || !resumen || !borrar) return;
   const foto = escena.querySelector<HTMLElement>('img');
 
   /* ---------- Historial (localStorage, con try: en modo privado puede fallar) ---------- */
@@ -108,6 +155,7 @@ export function initGolpe(reduceMotion: boolean): void {
     efectosKo = null;
     gsap.killTweensOf([foto, flash, extra]);
     raiz.classList.remove('ko');
+    svgGrietas.replaceChildren();
     chispas.replaceChildren();
     if (foto) gsap.set(foto, { clearProps: 'filter,rotation,scale,x,y' });
     gsap.set(flash, { opacity: 0, clearProps: 'backgroundColor' });
@@ -148,6 +196,8 @@ export function initGolpe(reduceMotion: boolean): void {
       e.style.left = `${cx}px`; e.style.top = `${cy}px`;
       estrellas.push(e);
     }
+    const trazos = grietas(svgGrietas, cx, cy, sec.width, sec.height);
+    trazos.forEach((p) => { const l = p.getTotalLength(); p.style.strokeDasharray = `${l}`; p.style.strokeDashoffset = `${l}`; });
     chispas.replaceChildren(...estrellas);
 
     const tl = gsap.timeline();
@@ -164,7 +214,9 @@ export function initGolpe(reduceMotion: boolean): void {
         .fromTo(foto, { scale: 1 }, { scale: 1.5, duration: 0.12, ease: 'power4.out' }, 0)
         .to(foto, { scale: 1.06, rotation: 1.5, duration: 0.9, ease: 'elastic.out(1, 0.4)' }, 0.12);
     }
-    // Estrellitas para todos lados.
+    // La pantalla se raja.
+    tl.to(trazos, { strokeDashoffset: 0, duration: 0.22, ease: 'power2.out', stagger: 0.012 }, 0.02);
+    // Chispas para todos lados.
     estrellas.forEach((e) => {
       const a = azar(0, Math.PI * 2);
       const dist = azar(60, 260);

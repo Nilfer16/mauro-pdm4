@@ -30,10 +30,10 @@ function animarHero(): void {
     .fromTo('.hero__tachon', { scaleX: 0 }, { scaleX: 1, duration: 0.3, stagger: 0.2, ease: 'power2.inOut' }, '+=1')
     .fromTo('[data-nombre]', { opacity: 0, scale: 1.45, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: 'back.out(2.4)', transformOrigin: 'left center' }, '+=0.1')
     .fromTo('[data-hero-escena]', { x: 0 }, { x: -7, duration: 0.05, repeat: 5, yoyo: true, ease: 'none', clearProps: 'x' }, '-=0.25')
-    // Sello «GANADOR»: cae de golpe encima del nombre, con sacudón.
-    .fromTo('[data-sello]', { opacity: 0, scale: 3.2, rotation: -28 }, { opacity: 1, scale: 1, rotation: -11, duration: 0.3, ease: 'power4.in' }, '+=0.25')
-    .fromTo('[data-hero-escena]', { x: 0, y: 0 }, { x: 9, y: -4, duration: 0.045, repeat: 7, yoyo: true, ease: 'none', clearProps: 'x,y' })
-    .fromTo('[data-bajada]', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.2');
+    // Aparece la línea del resultado y cae la etiqueta «GANADOR», con sacudón.
+    .fromTo('[data-bajada]', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '+=0.2')
+    .fromTo('[data-sello]', { opacity: 0, scale: 3.2, rotation: -16 }, { opacity: 1, scale: 1, rotation: -3, duration: 0.3, ease: 'power4.in' }, '+=0.05')
+    .fromTo('[data-hero-escena]', { x: 0, y: 0 }, { x: 9, y: -4, duration: 0.045, repeat: 7, yoyo: true, ease: 'none', clearProps: 'x,y' });
   correrIntro().then(() => tl.play());
 
   // Marquesina: se desliza sola, en sentidos opuestos.
@@ -75,12 +75,21 @@ function animarEstadio(): void {
   const VICTORIA = 0.88;
   let enVictoria = false;
   const ganador = $('[data-estadio-ganador]');
+  // «GANADOR» aparece solo con la foto del cinturón (victoria). Si el 3D falla al cargar, se ve siempre.
+  if (ganador) gsap.set(ganador, { opacity: 0 });
+  new MutationObserver(() => { if (seccion.classList.contains('sin-3d-error') && ganador) gsap.set(ganador, { opacity: 1 }); })
+    .observe(seccion, { attributes: true, attributeFilter: ['class'] });
   const ponerVictoria = (activa: boolean): void => {
     if (activa === enVictoria) return;
     enVictoria = activa;
     escena?.setVictoria(activa);
     seccion.classList.toggle('victoria', activa);
-    if (!activa) return;
+    if (!activa) {
+      // Si vuelve para atrás, «GANADOR» se va hasta la próxima victoria.
+      gsap.killTweensOf(ganador);
+      gsap.set(ganador, { opacity: 0 });
+      return;
+    }
     gsap.timeline()
       .fromTo('[data-estadio-flash]', { opacity: 0.95 }, { opacity: 0, duration: 0.7, ease: 'power2.out' }, 0)
       .fromTo('.estadio__marco', { x: 0, y: 0 }, { x: 10, y: -6, duration: 0.04, repeat: 9, yoyo: true, ease: 'none', clearProps: 'x,y' }, 0)

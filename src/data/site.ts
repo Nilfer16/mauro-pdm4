@@ -33,14 +33,15 @@ export const resultado = {
   segundos: 45,
   round: 1,
   resumen: 'Lo mandó dos veces a la lona y el árbitro detuvo el combate.',
-  // Momo era el favorito (1xBet, según apuestasonline.net).
-  cuotas: { casa: '1xBet', momo: '1.35', mauro: '2.70' },
+  // Momo era el favorito. Fuente (no se enlaza ni se nombra en la página: nada de casas de apuestas, pedido de Nil):
+  // apuestasonline.net/blog/apuestas-parense-de-manos/ (cuotas de dic 2026).
+  cuotas: { momo: '1.35', mauro: '2.70' },
   // Cinturón: lo afirma Nil, no está verificado en medios. La imagen usa uno dorado genérico, sin logos.
   cinturonConfirmado: false,
 };
 
 /**
- * Clip oficial del KO. Vacío = «El video llega pronto» + botón al canal de Kick.
+ * Clip oficial del KO. Vacío = no se muestra nada.
  * Con una URL oficial (YouTube, Instagram, X o Kick) aparece una imagen fija que carga el video solo al tocarla.
  * Nunca descargar ni recortar la transmisión.
  */
@@ -112,7 +113,6 @@ export const fuentes: Fuente[] = [
   { titulo: 'Infobae: Párense de Manos IV en vivo (resultado de Stendel vs Momo)', url: 'https://www.infobae.com/teleshow/2026/12/18/parense-de-manos-iv-en-vivo-asi-comenzo-el-evento-que-reune-influencers-streamers-y-futbolistas-en-el-ring/', fecha: '18/12/2026' },
   { titulo: 'Minutouno: Stendel le ganó a Momo por KOT en el primer round', url: 'https://www.minutouno.com/espectaculos/sorpresa-la-pelea-del-parense-manos-2026-momo-benavides-y-maurito-stendel-kot-el-primer-round-n6357646', fecha: '18/12/2026' },
   { titulo: 'Ahora Misiones: resultados de Párense de Manos IV', url: 'https://www.ahoramisiones.com.ar/2026/12/25-segundos-y-dormir-andoni-noqueo.html', fecha: '18/12/2026' },
-  { titulo: 'Apuestasonline.net: cuotas de Párense de Manos (1xBet: Momo 1.35, Stendel 2.70)', url: 'https://apuestasonline.net/blog/apuestas-parense-de-manos/', fecha: 'dic 2026' },
   { titulo: 'Minutouno: el Cara a Cara por Kick', url: 'https://www.minutouno.com/espectaculos/como-ver-vivo-el-cara-cara-parense-manos-4-n6323819', fecha: 'sep 2026' },
 ];
 

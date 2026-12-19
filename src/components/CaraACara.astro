@@ -2,8 +2,7 @@
 import { Picture } from 'astro:assets';
 import retrato from '../assets/fotos/maurito.jpg';
 import momo from '../assets/fotos/momo.jpg';
-import { evento, resultado, fuentes } from '../data/site';
-const fuenteCuotas = fuentes.find((f) => f.titulo.startsWith('Apuestasonline'))?.url ?? '#';
+import { evento, resultado } from '../data/site';
 /*
  * Pantalla partida con tono de promo de pelea:
  * - Esquina roja: Stendel a color, con luz roja, más grande (foto real de su Instagram).
@@ -21,9 +20,8 @@ const fuenteCuotas = fuentes.find((f) => f.titulo.startsWith('Apuestasonline'))?
     <div class="cara__apuestas">
       <p class="cara__apuestas-titulo">Los favoritos según las apuestas</p>
       <p class="cara__apuestas-texto">
-        Momo pagaba <strong>{resultado.cuotas.momo}</strong>; Mauro, <strong>{resultado.cuotas.mauro}</strong>.
-        <a href={fuenteCuotas} rel="noopener" target="_blank">Cuotas de {resultado.cuotas.casa} antes de la pelea, según apuestasonline.net</a>,
-        que lo llamó «el favoritismo más marcado de toda la cartelera».
+        Antes de la pelea, Momo pagaba <strong>{resultado.cuotas.momo}</strong> y Mauro, <strong>{resultado.cuotas.mauro}</strong>:
+        era el favoritismo más marcado de toda la cartelera.
       </p>
     </div>
   </div>

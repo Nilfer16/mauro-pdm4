@@ -84,10 +84,10 @@ const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
           <span class="hero__nombre-2">Stendel</span>
           <span class="visualmente-oculto">, ganador.</span>
         </h1>
-        <p class="hero__sello display" aria-hidden="true" data-sello>Ganador</p>
       </div>
       <p class="hero__bajada" data-bajada>
-        <strong class="hero__resultado">{resultado.metodo} · {resultado.tiempo} · {evento.nombre}</strong>
+        <span class="hero__ganador"><span class="hero__sello display" aria-hidden="true" data-sello>Ganador</span>
+        <strong class="hero__resultado">{resultado.metodo} · {resultado.tiempo} · {evento.nombre}</strong></span>
         <span>Vs Momo · 18/12/2026 · {evento.sede}</span>
       </p>
     </div>
@@ -201,17 +201,15 @@ const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
   .hero__nombre-1, .hero__nombre-2 { display: block; }
   .hero__nombre-2 { color: var(--rojo); }
   .hero__titular { position: relative; width: fit-content; }
-  /* Sello «GANADOR»: cae encima del nombre, rotado, con textura de tinta gastada. */
+  /* Sello «GANADOR»: etiqueta dorada (como el cinturón) en la línea del resultado: no tapa el nombre ni la foto. */
+  .hero__ganador { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
   .hero__sello {
-    position: absolute; left: 46%; bottom: -2%; z-index: 2; margin: 0; padding: .12em .28em .02em; white-space: nowrap;
-    font-size: clamp(2.3rem, 11vw, 4.4rem); line-height: 1; text-transform: uppercase; letter-spacing: .02em;
-    color: var(--rojo); border: .09em solid var(--rojo); border-radius: .12em; rotate: -11deg;
-    background: rgba(0, 0, 0, .35); box-shadow: 0 0 0 .04em rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.5);
-    -webkit-mask-image: repeating-linear-gradient(-35deg, #000 0 7px, rgba(0,0,0,.82) 7px 9px), radial-gradient(circle at 30% 60%, #000 60%, rgba(0,0,0,.7));
-    -webkit-mask-composite: source-in; mask-composite: intersect;
-    mask-image: repeating-linear-gradient(-35deg, #000 0 7px, rgba(0,0,0,.82) 7px 9px), radial-gradient(circle at 30% 60%, #000 60%, rgba(0,0,0,.7));
+    display: inline-block; margin: 0; font-family: inherit; padding: .14em .4em .04em; white-space: nowrap;
+    font-size: clamp(1.4rem, 5.6vw, 2rem); line-height: 1; text-transform: uppercase; letter-spacing: .04em;
+    color: #111; background: linear-gradient(135deg, #ffe08a, #ffc53d 45%, #d99a1a); border-radius: .1em; rotate: -3deg;
+    box-shadow: 0 0 0 .05em #000, 0 0 0 .1em #ffc53d, 0 10px 30px rgba(0,0,0,.6), 0 0 40px rgba(255,197,61,.35);
   }
-  .hero__bajada { margin: 22px 0 0; font-size: 1rem; color: #e6e6e6; max-width: 44ch; display: grid; gap: 2px; }
+  .hero__bajada { margin: 12px 0 0; font-size: 1rem; color: #e6e6e6; max-width: 44ch; display: grid; gap: 2px; }
   .hero__resultado { color: #fff; font-size: 1.125rem; font-weight: 800; }
 
   .hero__modo {
