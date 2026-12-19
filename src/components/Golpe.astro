@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import guantes from '../assets/escenas/guantes-colgados.jpg';
+import pelea from '../assets/fotos/pelea-golpe-fondo.jpg';
 /*
  * «Cargá el golpe» con reto: clavarlo en 99. Mantener apretado el botón (mouse, dedo o barra espaciadora / Enter)
  * carga el medidor y el número sube en vivo; la carga se frena al acercarse al final. Al soltar sale el golpe
@@ -13,7 +13,7 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
 ---
 <section class="golpe" id="golpe" aria-labelledby="golpe-titulo" data-golpe data-capitulo="Cargá el golpe" data-capitulo-n="07">
   <div class="golpe__escena" data-golpe-escena>
-    <Picture src={guantes} formats={['avif', 'webp']} widths={[640, 1024]} sizes="100vw" alt="" class="golpe__foto" loading="lazy" />
+    <Picture src={pelea} formats={['avif', 'webp']} widths={[640, 979]} sizes="100vw" alt="" class="golpe__foto" loading="lazy" />
     <svg class="golpe__lineas" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-golpe-lineas>
       {Array.from({ length: 36 }, (_, i) => {
         const a = (i / 36) * Math.PI * 2;
@@ -30,9 +30,11 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
     <p class="golpe__reto"><span>Reto:</span> clavalo en <strong>99</strong></p>
     <p class="golpe__ayuda">Mantené apretado el botón<span class="golpe__teclado"> (o la barra espaciadora)</span> y soltá justo en 99. Si llega a 100, te pasaste. Y si no soltás… cuidado.</p>
 
+    <div class="golpe__panel">
     <div class="golpe__maquina">
       <div class="golpe__medidor" aria-hidden="true" data-golpe-medidor><span data-golpe-barra></span><i class="golpe__marca"></i></div>
     </div>
+    <div class="golpe__accion">
     <button class="golpe__boton" type="button" data-golpe-boton aria-describedby="golpe-resultado">
       <span data-golpe-texto>Mantené apretado</span>
     </button>
@@ -41,6 +43,7 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
       <p class="golpe__veredicto display" data-golpe-veredicto></p>
       <p class="golpe__extra" data-golpe-extra></p>
     </div>
+    </div>
 
     <div class="golpe__historial" data-golpe-historial hidden>
       <div class="golpe__hist-cabeza">
@@ -48,6 +51,7 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
         <button type="button" class="golpe__borrar" data-golpe-borrar>Borrar</button>
       </div>
       <ol class="golpe__lista" data-golpe-lista aria-label="Historial de golpes, del más reciente al más viejo"></ol>
+    </div>
     </div>
   </div>
 
@@ -59,8 +63,21 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
   /* Contenido alineado arriba: el historial crece hacia abajo y el botón no se mueve debajo del dedo. */
   .golpe { position: relative; min-height: 100dvh; overflow: hidden; display: grid; align-items: start; isolation: isolate; }
   .golpe__escena { position: absolute; inset: 0; z-index: -1; }
-  .golpe__escena :global(.golpe__foto) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-  .golpe__escena::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.92) 35%, rgba(0,0,0,.55) 75%, rgba(0,0,0,.8)); }
+  .golpe__escena :global(.golpe__foto) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 20%; }
+  /* En pantalla ancha la foto (casi cuadrada) no se estira: va entera, de alto completo, pegada a la derecha,
+     y su borde izquierdo se funde en negro donde está la interfaz. */
+  @media (min-width: 960px) {
+    .golpe__escena { background: #000; }
+    .golpe__escena :global(.golpe__foto) {
+      inset: 0 0 0 auto; width: auto; height: 100%; aspect-ratio: 979 / 901; max-width: 100%; object-position: 50% 50%;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%); mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+    }
+  }
+  /* Degradé suave: oscurece lo justo del lado de la interfaz y deja ver la foto (Mauro pegando, a la derecha). */
+  .golpe__escena::after { content: ; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.9), rgba(0,0,0,.68) 50%, rgba(0,0,0,.5)); }
+  @media (min-width: 960px) {
+    .golpe__escena::after { background: linear-gradient(90deg, rgba(0,0,0,.25) 0%, transparent 55%), linear-gradient(to bottom, rgba(0,0,0,.4), transparent 20%); }
+  }
   .golpe__lineas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; z-index: 1; stroke: #fff; stroke-width: .35; }
   .golpe__flash { position: absolute; inset: 0; background: var(--rojo); opacity: 0; z-index: 2; mix-blend-mode: screen; }
 
@@ -125,14 +142,20 @@ import guantes from '../assets/escenas/guantes-colgados.jpg';
   .golpe__lista :global(li.clavado) { background: var(--rojo); border-color: var(--rojo); color: #000; }
   .golpe__lista :global(li.pasado) { color: #9a9a9a; text-decoration: line-through; }
   .golpe__lista :global(li.cerca) { border-color: var(--rojo); }
-  /* En compu: todo a la izquierda y el número grande a la derecha, a la altura del botón. Entra en una pantalla de 800 px. */
+  /* Todo el juego en una columna a la izquierda; el número va al lado del botón. Entra en una pantalla de 800 px. */
+  .golpe__accion { display: block; }
   @media (min-width: 960px) {
-    .golpe__contenido { padding-block: 104px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
-    .golpe__contenido > * { grid-column: 1; justify-self: start; }
-    .golpe__contenido > .golpe__resultado { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin-top: 0; }
-    .golpe__marcador { flex-direction: column; align-items: flex-start; gap: 0; }
-    .golpe__numero { font-size: clamp(6rem, min(11vw, 22svh), 11rem); }
-    .golpe__unidad { font-size: 1.3rem; }
+    .golpe__contenido { padding-block: 92px 32px; }
+    .golpe__panel { width: min(100%, 640px); }
+    .golpe .titulo { font-size: clamp(3.4rem, min(5.6vw, 12svh), 6.4rem); line-height: .92; }
+    .golpe__accion { display: flex; align-items: center; gap: 28px; margin-top: 18px; }
+    .golpe__accion .golpe__boton { margin-top: 0; flex: none; }
+    .golpe__accion .golpe__resultado { margin-top: 0; min-width: 0; }
+    .golpe__marcador { flex-wrap: wrap; gap: 4px 12px; }
+    .golpe__numero { font-size: clamp(4.5rem, min(8vw, 15svh), 7.5rem); }
+    .golpe__veredicto { font-size: clamp(1.4rem, 3svh, 2rem); }
+    .golpe__historial { margin-top: 14px; }
+    .golpe__numero, .golpe__unidad, .golpe__veredicto, .golpe__extra { text-shadow: 0 2px 14px rgba(0,0,0,.85); }
   }
   .golpe__lista :global(li.ko) { background: #000; border-color: var(--rojo); color: var(--rojo); }
 </style>
