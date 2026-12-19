@@ -1,8 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
-import ring from '../assets/fotos/maurito-ring.jpg';
+import golpe from '../assets/fotos/pelea-golpe.jpg';
 import { fuentes } from '../data/site';
-/* Cómo nació la pelea. Cada cita enlaza su fuente (site.ts → fuentes). Foto real: Instagram @itsmaurito, 16/11/2026. */
+/* Cómo nació la pelea. Cada cita enlaza su fuente (site.ts → fuentes). Foto: oficial de la pelea (18/12/2026), solo recortada para sacar las cuerdas con logos. */
 const f = (texto: string) => fuentes.find((x) => x.titulo.includes(texto))?.url ?? '#';
 const pasos = [
   { quien: 'Momo, al cierre de la presentación', cita: '¿Quién es el pibe este?', fuente: 'Video de la presentación, 18/09/2026', url: f('Cierre con Momo') },
@@ -27,14 +27,14 @@ const pasos = [
     </div>
     <figure class="miedo__foto" data-miedo-foto>
       <Picture
-        src={ring}
+        src={golpe}
         formats={['avif', 'webp']}
         widths={[400, 640, 960]}
         sizes="(min-width: 960px) 34vw, min(100vw - 40px, 520px)"
-        alt="Mauro Stendel con el protector bucal puesto, mostrando los puños. En el pecho se lee tatuado Keep going, don't look back"
+        alt="Mauro Stendel, de short verde, tira un golpe y arrincona a Momo contra las cuerdas en Párense de Manos IV"
         loading="lazy"
       />
-      <figcaption>Tatuado en el pecho: <em>Keep going. Don’t look back.</em></figcaption>
+      <figcaption>Así terminó: Mauro contra las cuerdas a Momo, el 18/12. Foto oficial de Párense de Manos IV.</figcaption>
     </figure>
   </div>
 
@@ -57,7 +57,7 @@ const pasos = [
   .miedo__pasos q { display: block; font-family: var(--f-display); font-weight: 900; font-size: clamp(2rem, 6.4vw, 3.4rem); line-height: .95; text-transform: uppercase; quotes: '«' '»'; }
   .miedo__fuente { display: inline-block; margin-top: 8px; padding-block: 6px; font-size: 1rem; color: var(--gris); }
   .miedo__foto { margin: 0; max-width: 480px; }
-  .miedo__foto :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; clip-path: polygon(0 0, 100% 0, 100% 88%, 82% 100%, 0 100%); }
+  .miedo__foto :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; clip-path: polygon(0 0, 100% 0, 100% 88%, 82% 100%, 0 100%); }
   .miedo__foto figcaption { margin-top: 10px; font-size: 1rem; color: var(--gris); }
 
   .miedo__golpe { margin: 72px 0 0; }
