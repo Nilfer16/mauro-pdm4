@@ -254,8 +254,8 @@ async function probar(motor, ancho) {
   }
   ok(motor, ancho, 'Los 45 segundos: el reloj va de 0:00 a 0:45 con los 5 momentos y el K.O.',
     reloj[0].t === '0:00' && reloj[1].t !== '0:00' && reloj[1].t !== '0:45' && reloj[2].t === '0:45' && reloj[2].m === 5 && reloj[2].ko === '1' && Number(reloj[2].remate) > 0.9, JSON.stringify(reloj));
-  const extras = await page.evaluate(() => ({ wa: document.querySelector('.ko__whatsapp')?.href, pronto: !document.querySelector('.ko__pronto') && !/llega pronto/i.test(document.body.textContent), sinApuestas: !document.querySelector('a[href*="apuesta"], a[href*="1xbet"]'), antes: [...document.querySelectorAll('a[href="/antes/"]')].length, hablemos: !!document.querySelector('a[data-evento="Hablemos"][href="https://triweb.com.ar"]') }));
-  ok(motor, ancho, 'WhatsApp, sin «video pronto», sin links de apuestas, links a /antes y «Hablemos»', /^https:\/\/wa\.me\/\?text=.*maurito\.triweb\.com\.ar/.test(extras.wa ?? '') && extras.pronto && extras.sinApuestas && extras.antes >= 2 && extras.hablemos, JSON.stringify(extras));
+  const extras = await page.evaluate(() => ({ wa: !document.querySelector('.ko__whatsapp, .ko__resumen') && !document.querySelector('a[href*="wa.me"]'), pronto: !document.querySelector('.ko__pronto') && !/llega pronto/i.test(document.body.textContent), sinApuestas: !document.querySelector('a[href*="apuesta"], a[href*="1xbet"]'), antes: [...document.querySelectorAll('a[href="/antes/"]')].length, hablemos: !!document.querySelector('a[data-evento="Hablemos"][href="https://triweb.com.ar"]') }));
+  ok(motor, ancho, 'Sin WhatsApp ni resumen, sin «video pronto», sin links de apuestas, links a /antes y «Hablemos»', extras.wa && extras.pronto && extras.sinApuestas && extras.antes >= 2 && extras.hablemos, JSON.stringify(extras));
 
   /* ---------- Cargá el golpe ---------- */
   const boton = page.locator('[data-golpe-boton]');
