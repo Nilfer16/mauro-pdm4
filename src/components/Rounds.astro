@@ -1,0 +1,79 @@
+---
+import { Picture } from 'astro:assets';
+import vendas from '../assets/escenas/vendas-textura.jpg';
+import { rounds } from '../data/site';
+/*
+ * Su historia en cinco rounds, uno por dedo. Con animación: la sección queda fija y la fila corre de costado;
+ * cada venda se desenrolla en 3D (gira y se destapa) al entrar. Sin animación: lista que baja de línea.
+ */
+---
+<section class="rounds" id="historia" aria-labelledby="rounds-titulo" data-rounds data-capitulo="Los rounds" data-capitulo-n="03">
+  <div class="rounds__marco">
+    <Picture src={vendas} formats={['avif', 'webp']} widths={[640, 1024]} sizes="100vw" alt="" class="rounds__fondo" loading="lazy" />
+    <div class="rounds__cabeza contenedor">
+      <p class="capitulo"><span>03</span> Los rounds</p>
+      <h2 id="rounds-titulo" class="titulo display">Con mis 10 dedos</h2>
+      <p class="rounds__bajada">Su historia en cinco rounds, uno por dedo de la mano que va a vendar el 18/12.</p>
+    </div>
+    <div class="rounds__pista" data-rounds-pista>
+      <ol class="rounds__lista" data-rounds-lista>
+        {rounds.map((r, i) => (
+          <li class={`rounds__item venda ${i === rounds.length - 1 ? 'rounds__item--final' : ''}`} data-round>
+            <p class="rounds__meta">
+              <span class="rounds__n display">Round {r.n}</span>
+              <span>{r.dedo} · {r.lugar}</span>
+            </p>
+            <h3 class="rounds__titulo mano">{r.titulo}</h3>
+            <p class="rounds__texto">{r.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <ol class="rounds__dedos" aria-hidden="true">
+      {rounds.map((r) => <li data-dedo>{r.dedo}</li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .rounds { position: relative; background: #000; }
+  .rounds__marco { position: relative; overflow: hidden; padding-block: 96px 64px; }
+  .rounds__marco :global(.rounds__fondo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .16; filter: grayscale(1) contrast(1.2); }
+  .rounds__cabeza { position: relative; }
+  .rounds__bajada { margin: 12px 0 0; color: var(--gris); max-width: 52ch; }
+
+  .rounds__pista { position: relative; margin-top: 40px; perspective: 1400px; }
+  .rounds__lista {
+    list-style: none; margin: 0 auto; padding: 0;
+    width: min(100% - 2 * var(--margen), var(--ancho));
+    display: flex; flex-wrap: wrap; gap: 22px;
+  }
+  .rounds__item {
+    position: relative; flex: 1 1 300px; max-width: 460px; padding: 24px 24px 28px;
+    display: flex; flex-direction: column; min-height: 320px; transform-origin: left center;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.8);
+  }
+  .rounds__item:nth-child(odd) { rotate: -1.2deg; }
+  .rounds__item:nth-child(even) { rotate: 1deg; }
+  .rounds__meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; margin: 0; font-size: 1rem; font-weight: 800; }
+  .rounds__n { font-size: 1.7rem; }
+  .rounds__titulo { margin: 14px 0 0; font-size: clamp(2.4rem, 8vw, 3.6rem); line-height: .95; }
+  .rounds__item--final .rounds__titulo { color: var(--rojo-tinta); }
+  .rounds__texto { margin: auto 0 0; padding-top: 22px; font-size: 1rem; max-width: 46ch; }
+
+  .rounds__dedos { display: none; }
+
+  /* Con animación: una fila que corre de costado mientras la sección queda fija (main.ts). */
+  :global(html.anim-listo) .rounds__marco { height: 100svh; min-height: 620px; padding-block: calc(var(--alto-nav) + 28px) 0; display: flex; flex-direction: column; }
+  :global(html.anim-listo) .rounds__pista { flex: 1; display: flex; align-items: center; margin-top: 0; }
+  :global(html.anim-listo) .rounds__lista { flex-wrap: nowrap; width: max-content; margin: 0; padding-inline: var(--margen) 40vw; gap: 28px; }
+  :global(html.anim-listo) .rounds__item { flex: none; width: min(78vw, 440px); max-width: none; min-height: min(56svh, 400px); }
+  :global(html.anim-listo) .rounds__dedos {
+    position: absolute; left: var(--margen); right: var(--margen); bottom: 18px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none;
+    font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; color: #777;
+  }
+  .rounds__dedos li { transition: color .3s ease; }
+  /* Decorativa: en pantallas angostas ocupaba dos líneas y se pegaba a las vendas. */
+  @media (max-width: 479px) { :global(html.anim-listo) .rounds__dedos { display: none; } }
+  .rounds__dedos :global(li.activo) { color: var(--rojo); }
+</style>

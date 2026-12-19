@@ -1,0 +1,68 @@
+<!doctype html>
+<!--
+  Plantilla de la imagen Open Graph (1200×630). No se publica: la renderiza scripts/og.mjs
+  con Playwright y guarda el resultado en public/og.png. Misma estética que la página.
+-->
+<html lang="es-AR">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Big Shoulders Display'; font-weight: 900; src: url('../node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Caveat Brush'; font-weight: 400; src: url('../node_modules/@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Libre Franklin'; font-weight: 800; src: url('../node_modules/@fontsource/libre-franklin/files/libre-franklin-latin-800-normal.woff2') format('woff2'); }
+
+  :root { --rojo: #ff2b3a; --rojo-tinta: #c8001f; --venda: #f7f5f0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #000; color: #fff; }
+  body { position: relative; font-family: 'Libre Franklin', sans-serif; }
+
+  /* Foto: Mauro (B/N) partido en diagonal con Maurito (color), como el cambio del hero. */
+  .foto { position: absolute; top: 0; right: 0; width: 540px; height: 630px; overflow: hidden;
+          clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+  .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Mauro con guantes (assets-mauro/original/mauro-guantes.png, fondo de estudio negro). */
+  .foto .guantes { object-position: 50% 12%; }
+  .foto .corte { position: absolute; inset: 0; background: var(--rojo);
+                 clip-path: polygon(16% 0, 17.6% 0, 1.6% 100%, 0 100%); }
+  .chip { position: absolute; font-family: 'Big Shoulders Display'; font-weight: 900; font-size: 30px; line-height: 1;
+          padding: 7px 12px 4px; background: var(--rojo); color: #000; text-transform: uppercase; }
+  .chip--mauro { left: 140px; bottom: 26px; background: #fff; }
+  .chip--maurito { right: 24px; top: 24px; }
+
+  .texto { position: absolute; left: 64px; top: 40px; width: 640px; }
+  .pregunta { position: relative; display: inline-block; margin: 0; font-family: 'Caveat Brush'; font-size: 50px; line-height: 1; white-space: nowrap; }
+  .pregunta::before, .pregunta::after { content: ''; position: absolute; left: -2%; width: 104%; height: 9px; background: var(--rojo); }
+  .pregunta::before { top: 38%; rotate: -4deg; }
+  .pregunta::after { top: 60%; rotate: 2.5deg; }
+  .nombre { margin: 14px 0 0; font-family: 'Big Shoulders Display'; font-weight: 900; font-size: 172px; line-height: .8;
+            letter-spacing: -.01em; text-transform: uppercase; }
+  .vs { margin: 14px 0 0; font-family: 'Big Shoulders Display'; font-weight: 900; font-size: 74px; line-height: .9;
+        text-transform: uppercase; color: var(--rojo); }
+
+  /* La venda cruzada abajo, con el dato escrito a mano. */
+  .venda { position: absolute; left: -30px; bottom: 30px; margin: 0; width: 790px; padding: 12px 40px 8px 94px; rotate: -2.5deg;
+           background-color: var(--venda); color: var(--rojo-tinta);
+           background-image: repeating-linear-gradient(-28deg, rgba(0,0,0,.07) 0 2px, transparent 2px 22px),
+                             repeating-linear-gradient(62deg, rgba(0,0,0,.04) 0 1px, transparent 1px 9px);
+           font-family: 'Caveat Brush'; font-size: 52px; line-height: 1; white-space: nowrap; }
+  .venda span { color: #000; }
+
+  /* Grano de película, igual que en la página. */
+  body::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+</style>
+</head>
+<body>
+  <div class="foto">
+    <img class="guantes" src="fuentes/mauro-guantes.png" alt="" />
+    <span class="corte"></span>
+    <span class="chip chip--maurito">Modo pelea</span>
+  </div>
+  <div class="texto">
+    <p class="pregunta">¿Quién es el pibe este?</p>
+    <h1 class="nombre">Mauro<br />Stendel</h1>
+    <p class="vs">vs Momo</p>
+  </div>
+  <p class="venda">18/12 <span>·</span> Párense de Manos IV</p>
+</body>
+</html>

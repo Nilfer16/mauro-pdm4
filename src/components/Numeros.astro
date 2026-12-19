@@ -1,0 +1,62 @@
+---
+import { Picture } from 'astro:assets';
+import barco from '../assets/fotos/mauro.jpg';
+import { numeros } from '../data/site';
+/* Sección clara para cortar el ritmo. Cada número tiene fuente (site.ts → fuentes). Los contadores: scripts/contadores.ts. */
+---
+<section class="numeros sobre-claro venda" id="numeros" aria-labelledby="numeros-titulo" data-numeros data-capitulo="Sus números" data-capitulo-n="04">
+  <div class="numeros__grid contenedor">
+    <div class="numeros__cabeza">
+      <p class="capitulo"><span>04</span> Sus números</p>
+      <h2 id="numeros-titulo" class="titulo display">Sus números</h2>
+      <p class="numeros__cita">«Todos conocen a Mauro cuando le va bien, pero pocos estuvieron con Maurito…»<span>Mauro, en Instagram</span></p>
+    </div>
+    <figure class="numeros__foto" data-numeros-foto>
+      <Picture
+        src={barco}
+        formats={['avif', 'webp']}
+        widths={[400, 640, 900]}
+        sizes="(min-width: 960px) 30vw, min(100vw - 40px, 520px)"
+        alt="Mauro Stendel en blanco y negro, con camisa a rayas y anteojos de sol, en un barco frente a los edificios de Miami"
+        loading="lazy"
+      />
+    </figure>
+    <dl class="numeros__lista">
+      {numeros.map((n, i) => (
+        <div class={`numeros__item numeros__item--${i + 1}`} data-numero>
+          <dt class="display">
+            {n.antes && <span class="numeros__antes">{n.antes}</span>}
+            <span data-contador={n.valor}>{n.valor.toLocaleString('es-AR')}</span>
+          </dt>
+          <dd>{n.texto}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .numeros { position: relative; padding-block: 104px 96px; color: #000; clip-path: polygon(0 4vw, 100% 0, 100% calc(100% - 4vw), 0 100%); margin-block: -4vw; z-index: 2; }
+  .numeros__grid { display: grid; gap: 36px; }
+  .numeros__cita { margin: 16px 0 0; max-width: 46ch; font-style: italic; font-size: 1.0625rem; }
+  .numeros__cita span { display: block; margin-top: 4px; font-style: normal; font-size: 1rem; font-weight: 700; color: var(--rojo-tinta); }
+  .numeros__foto { margin: 0; max-width: 420px; }
+  .numeros__foto :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; clip-path: polygon(0 0, 100% 0, 100% 100%, 16% 100%, 0 88%); }
+
+  .numeros__lista { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numeros__item { padding: 20px 14px 22px 0; border-top: 2px solid #000; }
+  .numeros__item dt { font-size: clamp(3.6rem, 15vw, 8rem); font-variant-numeric: tabular-nums; }
+  .numeros__antes { display: block; font-size: .3em; line-height: 1.2; color: var(--rojo-tinta); }
+  .numeros__item dd { margin: 8px 0 0; font-size: 1rem; font-weight: 600; max-width: 26ch; }
+  .numeros__item--2 { grid-column: 1 / -1; }
+  .numeros__item--2 dt, .numeros__item--5 dt { color: var(--rojo-tinta); }
+
+  @media (min-width: 960px) {
+    .numeros__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; column-gap: 48px; }
+    .numeros__foto { grid-column: 2; grid-row: 1 / span 2; justify-self: end; margin-top: 24px; }
+    .numeros__lista { grid-column: 1; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 24px; }
+    .numeros__item { grid-column: span 2; }
+    .numeros__item--2 { grid-column: span 4; }
+    .numeros__item--4, .numeros__item--5 { grid-column: span 3; }
+  }
+</style>

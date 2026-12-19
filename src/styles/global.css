@@ -1,0 +1,95 @@
+/* Las fuentes (self-hosted, font-display: swap) se importan en src/layouts/Base.astro. */
+
+:root {
+  /* Paleta corta: negro, venda, rojo. El azul oscuro solo para la esquina de Momo. */
+  --negro: #000;
+  --carbon: #111;
+  --gris-oscuro: #3a3a3a;
+  --gris: #c9c9c9;
+  --venda: #f7f5f0;
+  --rojo: #ff2b3a;        /* sobre negro: 5,7:1 */
+  --rojo-tinta: #c8001f;  /* sobre venda: 5,7:1 */
+  --azul: #0a1633;        /* esquina de Momo */
+
+  --f-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --f-mano: 'Caveat Brush', 'Comic Sans MS', cursive;
+  --f-texto: 'Libre Franklin', system-ui, sans-serif;
+
+  --margen: clamp(20px, 5vw, 56px);
+  --ancho: 1328px;
+  --alto-nav: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--negro); color: #fff; -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: var(--alto-nav); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+  margin: 0;
+  font-family: var(--f-texto);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+a:hover { color: var(--rojo); }
+:focus-visible { outline: 3px solid var(--rojo); outline-offset: 3px; }
+button { font: inherit; color: inherit; }
+
+.salto {
+  position: absolute; left: 12px; top: -100px; z-index: 100;
+  background: var(--venda); color: #000; padding: 10px 14px; font-weight: 800;
+}
+.salto:focus { top: 12px; }
+
+.contenedor { width: min(100% - 2 * var(--margen), var(--ancho)); margin-inline: auto; }
+
+.visualmente-oculto {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Grano de película sobre toda la página: barato (un SVG chico), sin interferir con clics. */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* La venda: tela con trama diagonal. Se usa en varias secciones. */
+.venda {
+  background-color: var(--venda);
+  background-image:
+    repeating-linear-gradient(-28deg, rgba(0,0,0,.07) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(62deg, rgba(0,0,0,.04) 0 1px, transparent 1px 9px);
+  color: #000;
+}
+
+.mano { font-family: var(--f-mano); font-weight: 400; }
+.display { font-family: var(--f-display); font-weight: 900; line-height: .84; letter-spacing: -.01em; }
+
+/* Etiqueta de capítulo («03 — Los rounds») arriba de cada sección. */
+.capitulo { display: flex; gap: 10px; align-items: baseline; margin: 0 0 14px; font-size: 1rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+.capitulo span { color: var(--rojo); }
+.sobre-claro .capitulo span { color: var(--rojo-tinta); }
+
+/* Título de sección grande. */
+.titulo { margin: 0; font-size: clamp(3.6rem, 13vw, 9rem); text-transform: uppercase; }
+
+/* Botón principal (píldora roja) y secundario (borde blanco). */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px;
+  border-radius: 999px; border: 0; background: var(--rojo); color: #000; font-weight: 800; font-size: 1rem;
+  text-decoration: none; cursor: pointer; transition: background .2s ease, translate .2s ease;
+}
+.boton:hover { background: #fff; color: #000; translate: 0 -2px; }
+.boton--borde { background: transparent; color: #fff; border: 1.5px solid #fff; }
+.boton--borde:hover { background: #fff; color: #000; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

@@ -1,0 +1,4 @@
+# SEO apagado hasta nuevo aviso: bloquea todo.
+# Para activarlo, ver README → «Activar el SEO».
+User-agent: *
+Disallow: /

@@ -1,0 +1,33 @@
+---
+/*
+ * Intro «la campana»: un contador de 0 a 100, tres campanazos y ROUND 1. Sale partiendo la pantalla en diagonal.
+ * Se ve una sola vez por sesión y nunca con movimiento reducido (lo decide el script inline de index.astro).
+ */
+---
+<div class="intro" data-intro aria-hidden="true">
+  <div class="intro__mitad intro__mitad--a"></div>
+  <div class="intro__mitad intro__mitad--b"></div>
+  <div class="intro__centro">
+    <p class="intro__campanas"><span></span><span></span><span></span></p>
+    <p class="intro__num display" data-intro-num>0</p>
+    <p class="intro__round display" data-intro-round>Round 1</p>
+  </div>
+</div>
+<noscript><style>.intro { display: none !important; }</style></noscript>
+
+<style>
+  .intro { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; pointer-events: none; }
+  .intro * { pointer-events: none; }
+  :global(html.sin-intro) .intro { display: none; }
+  .intro__mitad { position: absolute; inset: 0; background: #000; }
+  .intro__mitad--a { clip-path: polygon(0 0, 100% 0, 100% 40%, 0 62%); }
+  .intro__mitad--b { clip-path: polygon(0 62%, 100% 40%, 100% 100%, 0 100%); }
+  /* Ancho completo: «Round 1» se centra respecto de la pantalla (con la caja angosta del número quedaba corrido). */
+  .intro__centro { position: relative; width: 100%; text-align: center; }
+  .intro__campanas { display: flex; gap: 14px; justify-content: center; margin: 0 0 10px; }
+  .intro__campanas span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #3a3a3a; }
+  .intro__campanas span.on { background: var(--rojo); border-color: var(--rojo); box-shadow: 0 0 24px var(--rojo); }
+  /* Ancho fijo: el número pasa de 1 a 3 cifras sin mover nada (sin layout shift). */
+  .intro__num { margin: 0 auto; width: 1.7em; font-size: clamp(7rem, 34vw, 18rem); font-variant-numeric: tabular-nums; color: #fff; }
+  .intro__round { position: absolute; inset: 50% 0 auto; translate: 0 -50%; margin: 0; font-size: clamp(5rem, 24vw, 14rem); color: var(--rojo); opacity: 0; white-space: nowrap; }
+</style>

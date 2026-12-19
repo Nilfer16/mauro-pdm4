@@ -1,0 +1,110 @@
+---
+import { evento, capitulos, redes } from '../data/site';
+const links = capitulos.slice(1);
+/*
+ * Barra fija + menú a pantalla completa (debajo de 1360 px).
+ * El panel del menú vive FUERA de <nav>: la barra usa backdrop-filter al scrollear, y eso convierte a la barra
+ * en el contenedor de sus hijos position:fixed (el panel quedaba encerrado en sus 64 px y no se veía). Lógica: scripts/nav.ts.
+ */
+---
+<nav class="nav" aria-label="Capítulos" data-nav>
+  <a class="nav__marca display" href="#inicio" aria-label="Maurito, volver al inicio">Maurito<span aria-hidden="true">.</span></a>
+
+  <p class="nav__capitulo" aria-hidden="true"><span data-cap-n>01</span> — <span data-cap-nombre>La pregunta</span></p>
+
+  <ul class="nav__links">
+    {links.map((l) => <li><a href={`#${l.id}`} data-link-cap>{l.nombre}</a></li>)}
+  </ul>
+
+  <a class="nav__cta" href={evento.transmision.url} rel="noopener" target="_blank">Verla en Kick</a>
+
+  <button class="nav__boton" type="button" aria-expanded="false" aria-controls="menu-celular" data-abrir>
+    <span class="visualmente-oculto">Abrir el menú</span>
+    <span class="nav__hamb" aria-hidden="true"></span>
+  </button>
+</nav>
+
+<div class="menu" id="menu-celular" role="dialog" aria-modal="true" aria-label="Menú" hidden data-menu>
+  <div class="menu__cabeza">
+    <a class="nav__marca display" href="#inicio" data-ir>Maurito<span aria-hidden="true">.</span></a>
+    <button class="menu__cerrar" type="button" data-cerrar>
+      <span class="visualmente-oculto">Cerrar el menú</span>
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+  <ol class="menu__lista">
+    {links.map((l) => (
+      <li><a href={`#${l.id}`} data-ir><span class="menu__n" aria-hidden="true">{l.n}</span>{l.nombre}</a></li>
+    ))}
+  </ol>
+  <div class="menu__pie">
+    <a class="boton" href={evento.transmision.url} rel="noopener" target="_blank">Verla en Kick</a>
+    <ul class="menu__redes">
+      {redes.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.red} <span>{r.usuario}</span></a></li>)}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .nav {
+    position: fixed; inset: 0 0 auto; z-index: 60; height: calc(var(--alto-nav) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(var(--margen), env(safe-area-inset-right)) 0 max(var(--margen), env(safe-area-inset-left));
+    display: flex; align-items: center; gap: 14px;
+    transition: background .3s ease, border-color .3s ease; border-bottom: 1px solid transparent;
+  }
+  .nav.con-fondo { background: rgba(0,0,0,.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom-color: #1f1f1f; }
+  .nav__marca { font-size: 1.9rem; text-transform: uppercase; text-decoration: none; line-height: 1; padding: 10px 0; color: #fff; }
+  .nav__marca span { color: var(--rojo); }
+  .nav__capitulo { margin: 0; min-width: 0; font-size: 1rem; font-weight: 700; color: #e6e6e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav__capitulo span:first-child { color: var(--rojo); }
+  .nav__links { display: none; }
+  .nav__cta { display: none; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--rojo); color: #000; font-weight: 800; font-size: 1rem; text-decoration: none; white-space: nowrap; }
+  .nav__cta:hover { background: #fff; color: #000; }
+  .nav__boton {
+    margin-left: auto; width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+    background: transparent; border: 0; cursor: pointer; color: #fff;
+  }
+  .nav__hamb, .nav__hamb::before, .nav__hamb::after { display: block; width: 26px; height: 2px; background: currentColor; }
+  .nav__hamb { position: relative; }
+  .nav__hamb::before, .nav__hamb::after { content: ''; position: absolute; left: 0; }
+  .nav__hamb::before { top: -8px; }
+  .nav__hamb::after { top: 8px; }
+
+  @media (min-width: 760px) { .nav__cta { display: inline-flex; margin-left: auto; } .nav__boton { margin-left: 0; } }
+  @media (min-width: 1360px) {
+    .nav__capitulo { position: absolute; left: 50%; translate: -50% 0; top: 100%; margin-top: 6px; }
+    .nav__links { display: flex; gap: 20px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+    .nav__links a { font-size: .875rem; font-weight: 600; text-decoration: none; color: #e6e6e6; padding: 12px 0; white-space: nowrap; }
+    .nav__links a:hover, .nav__links a[aria-current='true'] { color: var(--rojo); }
+    .nav__cta { margin-left: 0; }
+    .nav__boton { display: none; }
+  }
+
+  /* ---------- Menú a pantalla completa ---------- */
+  .menu {
+    position: fixed; inset: 0; z-index: 100; height: 100dvh; /* por encima de todo: 3D, grano (90) y barra (60) */
+    display: flex; flex-direction: column; background: #000; color: #fff; overflow-y: auto; overscroll-behavior: contain;
+    padding: env(safe-area-inset-top) max(var(--margen), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--margen), env(safe-area-inset-left));
+  }
+  .menu[hidden] { display: none; }
+  .menu__cabeza { flex: none; display: flex; align-items: center; justify-content: space-between; height: var(--alto-nav); }
+  .menu__cerrar { width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; cursor: pointer; margin-right: -10px; }
+  .menu__lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 0; }
+  .menu__lista a {
+    display: flex; align-items: baseline; gap: 14px; min-height: 44px; padding: 4px 0;
+    font-family: var(--f-display); font-weight: 900; font-size: clamp(1.6rem, 5dvh, 2.8rem); line-height: 1; text-transform: uppercase; text-decoration: none;
+  }
+  .menu__lista a[aria-current='true'] { color: var(--rojo); }
+  .menu__n { font-family: var(--f-texto); font-size: 1rem; font-weight: 800; color: var(--rojo); min-width: 2.2ch; }
+  .menu__pie { margin-top: auto; padding: 16px 0 16px; display: grid; gap: 10px; }
+  .menu__pie .boton { justify-self: start; font-size: 1rem; }
+  .menu__redes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  .menu__redes a { display: inline-block; padding: 10px 0; min-height: 44px; font-weight: 800; text-decoration: none; }
+  .menu__redes span { color: #bdbdbd; font-weight: 600; }
+  /* Entrada: siempre termina con los links visibles (sin depender de JS para mostrarlos). */
+  .menu:not([hidden]) .menu__lista li { animation: entra .32s cubic-bezier(.2,.8,.2,1) both; }
+  .menu:not([hidden]) .menu__lista li:nth-child(n+2) { animation-delay: .03s; }
+  .menu:not([hidden]) .menu__lista li:nth-child(n+4) { animation-delay: .06s; }
+  .menu:not([hidden]) .menu__lista li:nth-child(n+6) { animation-delay: .09s; }
+  @keyframes entra { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+</style>

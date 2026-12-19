@@ -1,0 +1,73 @@
+---
+import { Picture } from 'astro:assets';
+import ring from '../assets/fotos/maurito-ring.jpg';
+import { fuentes } from '../data/site';
+/* Cómo nació la pelea. Cada cita enlaza su fuente (site.ts → fuentes). Foto real: Instagram @itsmaurito, 16/11/2026. */
+const f = (texto: string) => fuentes.find((x) => x.titulo.includes(texto))?.url ?? '#';
+const pasos = [
+  { quien: 'Momo, al cierre de la presentación', cita: '¿Quién es el pibe este?', fuente: 'Video de la presentación, 18/09/2026', url: f('Cierre con Momo') },
+  { quien: 'Momo, días después', cita: 'Voy a tenerle miedo a Mauro Stendel, ¿de qué están hablando?', fuente: 'Clip en X, 19/09/2026', url: f('Momo sobre el miedo') },
+  { quien: 'Momo, al aceptar', cita: 'El chabón es ex-militar, vamos a ver quién se la banca más.', fuente: 'Clip en X, septiembre de 2026', url: f('Momo acepta') },
+];
+---
+<section class="miedo" id="la-pelea" aria-labelledby="miedo-titulo" data-miedo data-capitulo="Momo tiene miedo" data-capitulo-n="05">
+  <div class="miedo__grid contenedor">
+    <div class="miedo__relato">
+      <p class="capitulo"><span>05</span> Cómo nació la pelea</p>
+      <h2 id="miedo-titulo" class="miedo__intro">El 18 de septiembre Momo se quedó sin rival. Al cierre de la presentación, una voz lo desafió en vivo.</h2>
+      <ol class="miedo__pasos">
+        {pasos.map((p) => (
+          <li data-paso>
+            <span class="miedo__quien">{p.quien}</span>
+            <q>{p.cita}</q>
+            <a class="miedo__fuente" href={p.url} rel="noopener" target="_blank">{p.fuente}</a>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <figure class="miedo__foto" data-miedo-foto>
+      <Picture
+        src={ring}
+        formats={['avif', 'webp']}
+        widths={[400, 640, 960]}
+        sizes="(min-width: 960px) 34vw, min(100vw - 40px, 520px)"
+        alt="Mauro Stendel con el protector bucal puesto, mostrando los puños. En el pecho se lee tatuado Keep going, don't look back"
+        loading="lazy"
+      />
+      <figcaption>Tatuado en el pecho: <em>Keep going. Don’t look back.</em></figcaption>
+    </figure>
+  </div>
+
+  <figure class="miedo__golpe">
+    <div class="miedo__venda venda" data-miedo-venda>
+      <p class="mano">Momo tiene miedo</p>
+    </div>
+    <figcaption class="contenedor">Mauro, en la presentación, para que Momo aceptara.</figcaption>
+  </figure>
+
+</section>
+
+<style>
+  .miedo { position: relative; padding-block: calc(96px + 4vw) 88px; overflow: hidden; }
+  .miedo__grid { display: grid; gap: 40px; }
+  .miedo__intro { margin: 0 0 30px; font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 600; line-height: 1.35; max-width: 36ch; }
+  .miedo__pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+  .miedo__pasos li { border-left: 3px solid var(--rojo); padding-left: 18px; }
+  .miedo__quien { display: block; font-size: 1rem; font-weight: 800; color: var(--rojo); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .03em; }
+  .miedo__pasos q { display: block; font-family: var(--f-display); font-weight: 900; font-size: clamp(2rem, 6.4vw, 3.4rem); line-height: .95; text-transform: uppercase; quotes: '«' '»'; }
+  .miedo__fuente { display: inline-block; margin-top: 8px; padding-block: 6px; font-size: 1rem; color: var(--gris); }
+  .miedo__foto { margin: 0; max-width: 480px; }
+  .miedo__foto :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; clip-path: polygon(0 0, 100% 0, 100% 88%, 82% 100%, 0 100%); }
+  .miedo__foto figcaption { margin-top: 10px; font-size: 1rem; color: var(--gris); }
+
+  .miedo__golpe { margin: 72px 0 0; }
+  .miedo__venda { margin: 0 -8vw; padding: 14px 10vw; rotate: -3deg; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .miedo__venda p { margin: 0; font-size: clamp(3.4rem, 14vw, 10rem); line-height: 1; color: var(--rojo-tinta); white-space: nowrap; text-align: center; }
+  .miedo__golpe figcaption { margin-top: calc(22px + 3vw); font-size: 1rem; color: var(--gris); }
+
+  /* En celular, el margen de abajo sumado al de arriba de Cara a cara parecía un hueco vacío. */
+  @media (max-width: 959px) { .miedo { padding-bottom: 36px; } }
+  @media (min-width: 960px) {
+    .miedo__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; gap: 48px; }
+  }
+</style>

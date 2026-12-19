@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Intro from '../components/Intro.astro';
+import Hero from '../components/Hero.astro';
+import Estadio from '../components/Estadio.astro';
+import Rounds from '../components/Rounds.astro';
+import Numeros from '../components/Numeros.astro';
+import Miedo from '../components/Miedo.astro';
+import CaraACara from '../components/CaraACara.astro';
+import Golpe from '../components/Golpe.astro';
+import Noche from '../components/Noche.astro';
+import Seguilo from '../components/Seguilo.astro';
+import Pie from '../components/Pie.astro';
+
+const title = 'Mauro Stendel vs Momo · Párense de Manos IV · 18 de diciembre';
+const description =
+  'De Caballito a Duvdevan, de 500 dólares en Nueva York a Amazon FBA. El 18 de diciembre, Mauro Stendel enfrenta a Momo en el Estadio Ciudad de Vicente López.';
+---
+<Base title={title} description={description}>
+  <script is:inline>
+    // Antes de pintar: la intro se ve una vez por sesión y nunca con movimiento reducido.
+    // Si el JS no llega, a los 4,5 s se muestra todo igual.
+    var html = document.documentElement;
+    var reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var vista = false;
+    try { vista = sessionStorage.getItem('intro-vista') === '1'; } catch (e) {}
+    if (reducido || vista) html.classList.add('sin-intro');
+    // La marquesina del hero aparece recién con la fuente real (evita layout shift).
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { html.classList.add('fuentes-listas'); });
+    else html.classList.add('fuentes-listas');
+    if (!reducido) {
+      html.classList.add('anim');
+      setTimeout(function () { if (!html.classList.contains('anim-listo')) { html.classList.remove('anim'); html.classList.add('sin-intro'); } }, 4500);
+    }
+  </script>
+  <Intro />
+  <Nav />
+  <main id="contenido">
+    <Hero />
+    <Estadio />
+    <Rounds />
+    <Numeros />
+    <Miedo />
+    <CaraACara />
+    <Golpe />
+    <Noche />
+    <Seguilo />
+  </main>
+  <Pie />
+  <script>
+    import '../scripts/main.ts';
+  </script>
+</Base>

@@ -1,0 +1,228 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import calle from '../assets/hero/mauro-remera-recorte.png';
+import pelea from '../assets/hero/mauro-boxeo-recorte.png';
+import guantes from '../assets/hero/mauro-guantes-recorte.png';
+import { evento } from '../data/site';
+
+/*
+ * Las tres fotos están ALINEADAS: mismo lienzo (765×1024), misma escala y la cara en el mismo lugar.
+ * El pincel (scripts/revelar.ts) pinta la de pelea encima de la de calle.
+ * «Modo pelea» es una <img> real con la de guantes que se destapa con un clip-path circular (CSS).
+ * Cada capa lleva data-prof: cuánto se mueve con el mouse o el giroscopio (scripts/parallax.ts).
+ */
+const peleaWebp = await getImage({ src: pelea, format: 'webp', width: 765, quality: 85 });
+const peleaWebpChica = await getImage({ src: pelea, format: 'webp', width: 520, quality: 82 });
+// Mapa de «dónde hay cuerpo» para el pincel: PNG chico propio (canal alfa seguro). Antes se armaba desde la foto
+// AVIF visible y en la primera carga de un iPhone podía salir vacío (se dibujaba antes de decodificarse).
+const alfaPng = await getImage({ src: calle, format: 'png', width: 160 });
+const tamanos = '(min-width: 960px) 40vw, min(80vw, 460px)';
+---
+<header class="hero" id="inicio" data-hero data-capitulo="La pregunta" data-capitulo-n="01">
+  <div class="hero__escena" data-hero-escena>
+    <div class="hero__marquesina" aria-hidden="true" data-prof="0.25">
+      <div class="hero__fila" data-marquesina>
+        <span>STENDEL</span><span>STENDEL</span><span>STENDEL</span><span>STENDEL</span>
+        <span>STENDEL</span><span>STENDEL</span><span>STENDEL</span><span>STENDEL</span>
+      </div>
+      <div class="hero__fila hero__fila--b" data-marquesina-b>
+        <span>MAURITO</span><span>MAURITO</span><span>MAURITO</span><span>MAURITO</span>
+        <span>MAURITO</span><span>MAURITO</span><span>MAURITO</span><span>MAURITO</span>
+      </div>
+    </div>
+
+    <p class="hero__fecha display" aria-hidden="true" data-prof="0.5">18<span>.</span>12</p>
+
+    <div class="hero__capa-figura" data-prof="1">
+      <div
+        class="hero__figura"
+        data-revelar
+        data-pelea={peleaWebp.src}
+        data-pelea-chica={peleaWebpChica.src}
+        data-alfa={alfaPng.src}
+      >
+        <Picture
+          src={calle}
+          formats={['avif', 'webp']}
+          widths={[380, 520, 765]}
+          sizes={tamanos}
+          alt="Mauro Stendel con remera negra y jean, mirando a cámara"
+          class="hero__base"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <canvas class="hero__lienzo" data-lienzo aria-hidden="true"></canvas>
+        <Picture
+          src={guantes}
+          formats={['avif', 'webp']}
+          widths={[380, 520, 765]}
+          sizes={tamanos}
+          alt="Modo pelea: Mauro Stendel sin remera, con guantes rojos, protector bucal y short de boxeo"
+          class="hero__guantes"
+          loading="lazy"
+          decoding="async"
+          data-guantes
+        />
+        <span class="hero__anillo" aria-hidden="true"></span>
+        <p class="hero__pista solo-mouse" data-pista aria-hidden="true">Pasá el mouse por Mauro</p>
+        <p class="hero__dedo" data-dedo-pista aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44"><path d="M18 26V10a3 3 0 0 1 6 0v12l1-1a3 3 0 0 1 4 0l1 1a3 3 0 0 1 4 0l1 1a3 3 0 0 1 4 2v8c0 6-4 11-10 11h-3c-4 0-7-2-9-5l-6-9a3 3 0 0 1 5-3z" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round" /></svg>
+          <span>Pasá el dedo</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="hero__texto" data-prof="-0.35">
+      <p class="hero__pregunta mano" data-pregunta>
+        <span class="hero__linea">¿Quién es<span class="hero__tachon" aria-hidden="true"></span></span>
+        <span class="hero__linea">el pibe este?<span class="hero__tachon" aria-hidden="true"></span></span>
+      </p>
+      <h1 class="hero__nombre display" data-nombre>
+        <span class="visualmente-oculto">La respuesta: </span>
+        <span class="hero__nombre-1">Mauro</span>
+        <span class="hero__nombre-2">Stendel</span>
+      </h1>
+      <p class="hero__bajada"><strong>Vs Momo</strong> · {evento.fechaTexto} · {evento.sede}</p>
+    </div>
+
+    <button class="hero__modo" type="button" data-modo aria-pressed="false">
+      <span>Modo pelea</span>
+      <span class="hero__interruptor" aria-hidden="true"><span></span></span>
+    </button>
+
+    <p class="hero__bajar" aria-hidden="true"><span>Bajá</span> para entrar al estadio</p>
+  </div>
+  <div class="hero__telon" data-hero-telon aria-hidden="true"></div>
+</header>
+
+<style>
+  .hero { position: relative; min-height: 100dvh; overflow: hidden; }
+  .hero__escena {
+    position: relative; min-height: 100dvh; padding-top: var(--alto-nav);
+    display: grid; grid-template-rows: auto auto auto auto;
+    /* minmax(0, 1fr): la pregunta (nowrap) con la fuente de reserva no puede ensanchar la columna
+       y correr la figura cuando carga la fuente real (era el CLS de 0,79 en Lighthouse). */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start; /* sin esto las filas se estiran y la figura cambia de alto cuando cargan las fuentes (CLS) */
+  }
+  /* Negro que cubre el hero al final: la «cámara» atraviesa la figura y entra al estadio. */
+  .hero__telon { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 6; }
+
+  /* Decorativa: oculta hasta que carga la fuente (con la de reserva cambia de ancho y genera layout shift). */
+  .hero__marquesina { position: absolute; inset: 20% 0 auto; display: grid; pointer-events: none; z-index: 0; visibility: hidden; }
+  :global(html.fuentes-listas) .hero__marquesina { visibility: visible; }
+  .hero__fila { display: flex; gap: .3em; white-space: nowrap; font-family: var(--f-display); font-weight: 900;
+    font-size: clamp(6rem, 22vw, 18rem); line-height: .82; color: transparent; -webkit-text-stroke: 1.5px #343434; }
+  .hero__fila--b { -webkit-text-stroke-color: #262626; translate: -30% 0; }
+
+  .hero__fecha {
+    position: absolute; right: var(--margen); top: calc(var(--alto-nav) + 6vh); z-index: 1; margin: 0;
+    font-size: clamp(4rem, 13vw, 10rem); color: transparent; -webkit-text-stroke: 2px #d8d8d8;
+  }
+  .hero__fecha span { -webkit-text-stroke-color: var(--rojo); }
+
+  .hero__capa-figura { position: relative; z-index: 2; grid-row: 1; display: flex; justify-content: center; align-items: flex-start; }
+  /* En celular la figura no ocupa todo el ancho: quedan costados libres para scrollear con el pulgar
+     (además, tocar fuera del cuerpo —según el alfa del PNG— también scrollea). */
+  .hero__figura {
+    position: relative; width: min(80vw, 460px); aspect-ratio: 765 / 1024; margin-top: 1vh;
+    touch-action: pan-y pinch-zoom; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .hero__figura :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+  /* Ropa negra sobre fondo negro: un foco suave detrás y un borde de luz separan a Mauro del fondo (se ve al sol). */
+  .hero__figura::before {
+    content: ''; position: absolute; inset: -6% -18% 8%; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 52% 46% at 50% 42%, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06) 55%, transparent 72%);
+  }
+  .hero__figura :global(.hero__base) {
+    transition: opacity .3s ease .45s;
+    filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .55)) drop-shadow(0 0 18px rgba(255, 255, 255, .12));
+    /* La foto termina cortada en las piernas: sin esto el borde de luz marcaba una línea horizontal abajo. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
+  }
+  .hero__figura:global(.en-pelea) :global(.hero__base) { opacity: 0; }
+  .hero__lienzo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+  /* Modo pelea: la foto con guantes se destapa con un círculo que crece desde el botón (--cx/--cy los pone revelar.ts). */
+  .hero__figura :global(.hero__guantes) {
+    z-index: 2; clip-path: circle(0px at var(--cx, 50%) var(--cy, 100%));
+    transition: clip-path .8s cubic-bezier(.7, 0, .2, 1);
+  }
+  .hero__figura:global(.en-pelea) :global(.hero__guantes) { clip-path: circle(160% at var(--cx, 50%) var(--cy, 100%)); }
+  .hero__anillo {
+    position: absolute; z-index: 3; left: var(--cx, 50%); top: var(--cy, 100%); width: 0; aspect-ratio: 1; translate: -50% -50%;
+    border-radius: 50%; box-shadow: 0 0 0 6px var(--rojo); opacity: 0; pointer-events: none;
+  }
+  .hero__figura:global(.en-pelea) .hero__anillo { animation: anillo .8s cubic-bezier(.7, 0, .2, 1); }
+  @keyframes anillo { 0% { width: 0; opacity: 1; } 85% { opacity: 1; } 100% { width: 330%; opacity: 0; } }
+
+  .hero__pista {
+    position: absolute; z-index: 4; left: 50%; top: 4%; translate: -50% 0; margin: 0; padding: 8px 14px;
+    background: var(--rojo); color: #000; font-size: 1rem; font-weight: 800; white-space: nowrap;
+    transition: opacity .4s ease;
+  }
+  .hero__pista:global(.oculta) { opacity: 0; }
+  .solo-mouse { display: none; }
+  @media (hover: hover) and (pointer: fine) { .solo-mouse { display: block; } .hero__dedo { display: none; } }
+
+  /* «Pasá el dedo»: una manito que barre el pecho hasta que la persona pinta. */
+  .hero__dedo {
+    position: absolute; z-index: 4; left: 50%; top: 34%; translate: -50% 0; margin: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+    opacity: 0; transition: opacity .4s ease;
+  }
+  .hero__dedo, .hero__dedo * { pointer-events: none; } /* explícito también en el SVG y el texto */
+  .hero__dedo span { padding: 7px 14px; background: var(--rojo); color: #000; font-size: 1rem; font-weight: 800; white-space: nowrap; }
+  .hero__dedo svg { filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+  .hero__dedo:global(.visible) { opacity: 1; }
+  .hero__dedo:global(.visible) svg { animation: barrer 1.6s ease-in-out infinite; }
+  .hero__dedo:global(.oculta) { opacity: 0 !important; }
+  @keyframes barrer { 0%, 100% { translate: -34px 0; rotate: -12deg; } 50% { translate: 34px 6px; rotate: 10deg; } }
+
+  /* pointer-events: none: el texto tapa la panza y las piernas de Mauro; sin esto, el dedo apoyado ahí tocaba el
+     texto (no la figura) y la página scrolleaba en vez de pintar. El texto no tiene links ni nada para tocar. */
+  .hero__texto { position: relative; z-index: 3; grid-row: 2; padding: 0 var(--margen); margin-top: -26vw; pointer-events: none; }
+  /* La pregunta: se lee limpia, después la cruza un trazo fino a media altura de las letras (main.ts). */
+  .hero__pregunta { margin: 0; font-size: clamp(2.7rem, 12.6vw, 3.6rem); line-height: 1.02; color: #fff; text-shadow: 0 2px 14px #000; }
+  .hero__linea { position: relative; display: block; width: fit-content; white-space: nowrap; }
+  .hero__tachon {
+    position: absolute; left: -3%; top: 54%; width: 106%; height: clamp(3px, .6vw, 5px); border-radius: 3px;
+    background: var(--rojo); transform-origin: left center; rotate: -2.5deg; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+  }
+  .hero__nombre { margin: 8px 0 0; text-transform: uppercase; font-size: clamp(4.6rem, 22vw, 11rem); }
+  .hero__nombre-1, .hero__nombre-2 { display: block; }
+  .hero__nombre-2 { color: var(--rojo); }
+  .hero__bajada { margin: 12px 0 0; font-size: 1rem; color: #e6e6e6; max-width: 40ch; }
+  .hero__bajada strong { color: #fff; }
+
+  .hero__modo {
+    position: relative; z-index: 4; grid-row: 3; justify-self: start;
+    margin: 18px var(--margen) 0; display: inline-flex; align-items: center; gap: 12px;
+    min-height: 48px; padding: 6px 8px 6px 18px; border: 1.5px solid #fff; border-radius: 999px;
+    background: #000; color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer;
+  }
+  .hero__interruptor { position: relative; width: 52px; height: 30px; border-radius: 999px; background: #2a2a2a; transition: background .3s ease; }
+  .hero__interruptor span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .3s cubic-bezier(.3,1.4,.5,1); }
+  .hero__modo[aria-pressed='true'] .hero__interruptor { background: var(--rojo); }
+  .hero__modo[aria-pressed='true'] .hero__interruptor span { translate: 22px 0; }
+
+  .hero__bajar { grid-row: 4; margin: 22px var(--margen) 28px; font-size: 1rem; font-weight: 600; color: #e6e6e6; }
+  .hero__bajar span { color: #fff; font-weight: 800; }
+
+  @media (min-width: 960px) {
+    .hero__escena { grid-template-rows: 1fr; height: 100dvh; min-height: 640px; }
+    .hero__capa-figura { position: absolute; inset: var(--alto-nav) 0 0; align-items: flex-end; grid-row: auto; }
+    .hero__figura { width: auto; height: min(88vh, 960px); margin: 0; }
+    .hero__texto { position: absolute; left: 0; bottom: 5vh; margin: 0; max-width: 48vw; }
+    .hero__nombre { font-size: clamp(6rem, 10vw, 11rem); }
+    .hero__pregunta { font-size: clamp(2.6rem, 3.8vw, 3.8rem); }
+    .hero__linea { display: inline-block; }
+    .hero__modo { position: absolute; right: var(--margen); bottom: 5vh; margin: 0; }
+    .hero__bajar { position: absolute; right: var(--margen); bottom: calc(5vh + 64px); margin: 0; }
+  }
+
+  :global(html.anim) .hero__tachon { transform: scaleX(0); }
+  :global(html.anim) .hero__pregunta { opacity: 0; }
+  :global(html.anim) .hero__nombre { opacity: 0; }
+</style>

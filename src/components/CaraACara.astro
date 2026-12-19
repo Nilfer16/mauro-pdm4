@@ -1,0 +1,85 @@
+---
+import { Picture } from 'astro:assets';
+import retrato from '../assets/fotos/maurito.jpg';
+import momo from '../assets/fotos/momo.jpg';
+import { evento } from '../data/site';
+/*
+ * Pantalla partida con tono de promo de pelea:
+ * - Esquina roja: Stendel a color, con luz roja, más grande (foto real de su Instagram).
+ * - Esquina azul: Momo en blanco y negro con el azul de su esquina, más chico y más atrás.
+ *   Foto real de la presentación de PDM IV (Jaime Olivos / Infobae), solo recortada: el B/N y el azul son CSS.
+ */
+---
+<section class="cara" id="cara-a-cara" aria-labelledby="cara-titulo" data-cara data-capitulo="Cara a cara" data-capitulo-n="06">
+  <div class="cara__cabeza contenedor">
+    <p class="capitulo"><span>06</span> Cara a cara</p>
+    <h2 id="cara-titulo" class="titulo display">Cara a cara</h2>
+    <p class="cara__sub">{evento.fechaTexto} · {evento.sede} · {evento.rounds} rounds · Pelea principal</p>
+  </div>
+
+  <div class="cara__ring">
+    <div class="cara__esquina cara__esquina--roja" data-esquina="roja">
+      <p class="cara__rotulo">Esquina roja</p>
+      <Picture
+        src={retrato}
+        formats={['avif', 'webp']}
+        widths={[360, 560, 800]}
+        sizes="(min-width: 960px) 34vw, 50vw"
+        alt="Mauro Stendel sin remera, con el pecho tatuado, mirando a cámara"
+        class="cara__foto"
+        loading="lazy"
+      />
+      <p class="cara__nombre display">Stendel</p>
+    </div>
+    <p class="cara__vs display" aria-hidden="true" data-vs>VS</p>
+    <div class="cara__esquina cara__esquina--azul" data-esquina="azul">
+      <p class="cara__rotulo">Esquina azul</p>
+      <Picture
+        src={momo}
+        formats={['avif', 'webp']}
+        widths={[320, 480, 640]}
+        sizes="(min-width: 960px) 26vw, 40vw"
+        alt="Momo (Gerónimo Benavides) en la presentación de Párense de Manos IV, con remera negra"
+        class="cara__foto cara__foto--momo"
+        loading="lazy"
+      />
+      <p class="cara__nombre display">Momo</p>
+    </div>
+  </div>
+  <p class="cara__credito contenedor">Foto de Momo: Jaime Olivos / Infobae, presentación de Párense de Manos IV.</p>
+
+</section>
+
+<style>
+  .cara { padding-block: 96px 64px; overflow: hidden; }
+  @media (max-width: 959px) { .cara { padding-top: 48px; border-top: 1px solid #222; } }
+  .cara__sub { margin: 12px 0 0; color: var(--gris); }
+
+  /* Mauro ocupa más (1.35fr) y llega hasta arriba; Momo queda más chico y más atrás (más bajo, apagado). */
+  .cara__ring { position: relative; display: grid; grid-template-columns: 1.35fr .9fr; align-items: end; margin-top: 40px; height: min(72svh, 660px); }
+  .cara__esquina { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 0 0 18px; }
+  .cara__esquina--roja { z-index: 2; background: #1a0004; clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%); }
+  .cara__esquina--azul { z-index: 1; height: 80%; background: var(--azul); color: #fff; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); margin-left: -12%; }
+  .cara__rotulo { position: absolute; top: 16px; margin: 0; font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; z-index: 3; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+  .cara__esquina--roja .cara__rotulo { left: var(--margen); color: #fff; }
+  .cara__esquina--azul .cara__rotulo { right: clamp(10px, 3vw, var(--margen)); }
+  .cara__esquina :global(.cara__foto) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Stendel: a color, con luz roja de costado. */
+  .cara__esquina--roja :global(.cara__foto) { object-position: 50% 18%; filter: contrast(1.08) saturate(1.1); }
+  .cara__esquina--roja::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 0% 40%, rgba(255, 43, 58, .62), transparent 60%), linear-gradient(to top, rgba(0,0,0,.75), transparent 38%);
+  }
+  /* Momo: blanco y negro teñido con el azul frío de su esquina. */
+  .cara__esquina--azul :global(.cara__foto--momo) { object-position: 45% 20%; filter: grayscale(1) contrast(1.15) brightness(1.15); mix-blend-mode: luminosity; }
+  .cara__esquina--azul::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(40, 70, 160, .35), rgba(40, 70, 160, .35)), linear-gradient(to top, rgba(0,0,0,.65), transparent 38%); mix-blend-mode: multiply; }
+  .cara__nombre { position: relative; z-index: 2; margin: 0; font-size: clamp(2.8rem, 11vw, 8rem); text-transform: uppercase; }
+  .cara__esquina--roja .cara__nombre { padding-left: var(--margen); color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.7); }
+  .cara__esquina--azul .cara__nombre { padding-right: var(--margen); text-align: right; font-size: clamp(2.2rem, 8vw, 6rem); color: #dfe7ff; }
+  .cara__vs {
+    position: absolute; left: 58%; top: 48%; translate: -50% -50%; z-index: 4; margin: 0;
+    font-size: clamp(4rem, 16vw, 12rem); color: #fff; -webkit-text-stroke: 3px #000; paint-order: stroke;
+  }
+  .cara__credito { margin-top: 10px; font-size: 1rem; color: #bdbdbd; }
+
+</style>

@@ -1,0 +1,46 @@
+---
+import { capitulos, fuentes } from '../data/site';
+---
+<footer class="pie">
+  <div class="pie__grid contenedor">
+    <a class="pie__marca display" href="#inicio" aria-label="Maurito, volver al inicio">Maurito<span aria-hidden="true">.</span></a>
+    <nav class="pie__capitulos" aria-label="Capítulos (pie)">
+      <ol>
+        {capitulos.map((c) => <li><a href={`#${c.id}`}><span aria-hidden="true">{c.n}</span> {c.nombre}</a></li>)}
+      </ol>
+    </nav>
+    <details class="pie__fuentes">
+      <summary>Fuentes de esta página</summary>
+      <ul>
+        {fuentes.map((f) => (
+          <li><a href={f.url} rel="noopener" target="_blank">{f.titulo}</a> <span>({f.fecha})</span></li>
+        ))}
+      </ul>
+    </details>
+    <div class="pie__legal">
+      <p>Demo no oficial creada por TriWeb para Mauro Stendel. No está asociada a Párense de Manos, Paren la Mano ni a las plataformas de transmisión.</p>
+      <p>Las fotos de Mauro del encabezado y de la escena del estadio fueron editadas con IA para esta demo a partir de una foto real suya (su post de Instagram del 04/11/2026). Las imágenes de ambiente (el estadio, los guantes colgados y las vendas) también se generaron para la demo. Las demás fotos de Mauro son de su Instagram, solo recortadas (en «Sus números», la del barco además en blanco y negro). La foto de Momo es de Jaime Olivos para Infobae, en la presentación de Párense de Manos IV, solo recortada.</p>
+      <p class="pie__triweb"><a href="https://triweb.com.ar" rel="noopener" target="_blank">triweb.com.ar</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pie { padding-block: 64px 56px; border-top: 1px solid var(--gris-oscuro); font-size: 1rem; color: var(--gris); }
+  .pie__grid { display: grid; gap: 32px; }
+  .pie__marca { font-size: clamp(4rem, 18vw, 9rem); text-transform: uppercase; text-decoration: none; color: #fff; line-height: .84; }
+  .pie__marca span { color: var(--rojo); }
+  .pie__capitulos ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+  .pie__capitulos a { display: block; padding: 10px 0; text-decoration: none; color: #e6e6e6; font-weight: 600; }
+  .pie__capitulos a span { color: var(--rojo); font-weight: 800; margin-right: 4px; }
+  .pie__fuentes summary { cursor: pointer; font-weight: 800; color: #fff; min-height: 44px; display: flex; align-items: center; }
+  .pie__fuentes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .pie__fuentes li a { display: inline-block; padding-block: 4px; }
+  .pie__fuentes span { color: #9a9a9a; }
+  .pie__legal p { margin: 0 0 10px; max-width: 70ch; }
+  .pie__triweb a { display: inline-block; padding-block: 6px; font-weight: 800; color: #fff; }
+  @media (min-width: 960px) {
+    .pie__grid { grid-template-columns: 1.2fr 1fr; column-gap: 64px; }
+    .pie__marca { grid-column: 1 / -1; }
+  }
+</style>

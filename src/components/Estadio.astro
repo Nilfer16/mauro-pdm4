@@ -1,0 +1,73 @@
+---
+import { Picture } from 'astro:assets';
+import estadio from '../assets/escenas/ring-estadio.jpg';
+import { evento } from '../data/site';
+/*
+ * La entrada al estadio. El lienzo 3D (scripts/estadio) baja en grúa desde la tribuna hasta el borde del ring
+ * mientras la sección queda fija. Sin WebGL o con movimiento reducido se ve la foto del estadio.
+ * Los textos son HTML real: repiten lo que muestra la escena para lectores de pantalla.
+ */
+---
+<section class="estadio" id="estadio" aria-labelledby="estadio-titulo" data-estadio data-capitulo="La entrada" data-capitulo-n="02">
+  <div class="estadio__marco">
+    <Picture
+      src={estadio}
+      formats={['avif', 'webp']}
+      widths={[640, 1024]}
+      sizes="100vw"
+      alt=""
+      class="estadio__respaldo"
+      loading="lazy"
+      data-estadio-respaldo
+    />
+    <canvas class="estadio__lienzo" data-estadio-lienzo aria-hidden="true"></canvas>
+    <div class="estadio__velo" aria-hidden="true"></div>
+
+    <div class="estadio__textos">
+      <h2 id="estadio-titulo" class="estadio__texto estadio__texto--1" data-texto-estadio>
+        <span class="capitulo"><span>02</span> La entrada</span>
+        <span class="estadio__grande display">{evento.sede}</span>
+        <span class="estadio__chico">{evento.localidad}</span>
+      </h2>
+      <p class="estadio__texto estadio__texto--2" data-texto-estadio>
+        <span class="estadio__grande display">{evento.fechaTexto}</span>
+        <span class="estadio__chico">{evento.nombre} · Pelea principal · {evento.rounds} rounds</span>
+      </p>
+      <p class="estadio__texto estadio__texto--3" data-texto-estadio>
+        <span class="estadio__chico">Esquina roja</span>
+        <span class="estadio__grande display">Mauro Stendel</span>
+        <span class="estadio__chico">Su debut en el ring</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .estadio { position: relative; background: #000; }
+  .estadio__marco { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  /* La <img> de <Picture> no recibe el scope del componente: va con :global. */
+  .estadio__marco :global(.estadio__respaldo), .estadio__lienzo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .estadio__marco :global(.estadio__respaldo) { object-fit: cover; opacity: .55; transition: opacity .8s ease; will-change: transform; }
+  .estadio__lienzo { opacity: 0; transition: opacity 1s ease; }
+  .estadio:global(.con-3d) .estadio__lienzo { opacity: 1; }
+  .estadio:global(.con-3d) .estadio__marco :global(.estadio__respaldo) { opacity: 0; }
+
+  /* Viñeta: oscurece los bordes para que se lea el texto. */
+  .estadio__velo { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 55%, transparent 35%, rgba(0,0,0,.75) 100%), linear-gradient(to top, rgba(0,0,0,.85), transparent 45%); }
+
+  .estadio__textos { position: absolute; inset: auto var(--margen) 7vh; pointer-events: none; }
+  .estadio__texto { position: absolute; left: 0; bottom: 0; margin: 0; display: grid; gap: 6px; max-width: 760px; font-weight: 400; }
+  .estadio__grande { font-size: clamp(2.8rem, 9vw, 6.5rem); text-transform: uppercase; text-shadow: 0 2px 24px rgba(0,0,0,.8); }
+  .estadio__chico { font-size: 1rem; font-weight: 700; color: #f0f0f0; text-shadow: 0 1px 10px #000; }
+  .estadio__texto--3 { left: auto; right: 0; text-align: right; }
+  .estadio__texto--3 .estadio__chico:first-child { color: var(--rojo); font-weight: 800; }
+  .estadio__texto--3 .estadio__grande { color: #fff; }
+
+  /* Con animación los textos aparecen de a uno (main.ts); sin animación se apilan visibles. */
+  :global(html.anim-listo) .estadio:not(:global(.sin-3d)) .estadio__texto { opacity: 0; }
+  .estadio:global(.sin-3d) .estadio__textos { position: relative; inset: auto; padding: 30vh var(--margen) 8vh; display: grid; gap: 40px; }
+  .estadio:global(.sin-3d) .estadio__marco { height: auto; min-height: 100svh; }
+  .estadio:global(.sin-3d) .estadio__texto { position: relative; }
+  .estadio:global(.sin-3d) .estadio__texto--3 { text-align: left; }
+</style>

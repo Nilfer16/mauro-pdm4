@@ -1,0 +1,81 @@
+---
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource/big-shoulders-display/latin-900';
+import '@fontsource/caveat-brush/latin-400';
+import '@fontsource/libre-franklin/latin-400';
+import '@fontsource/libre-franklin/latin-600';
+import '@fontsource/libre-franklin/latin-800';
+import '../styles/global.css';
+import { SEO_INDEXABLE, evento } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+
+// JSON-LD tipo SportsEvent. Solo datos con fuente; horario sin anunciar, por eso solo la fecha.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name: `${evento.pelea} · ${evento.nombre}`,
+  sport: 'Boxeo',
+  startDate: evento.fecha,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
+  location: {
+    '@type': 'Place',
+    name: evento.sede,
+    address: { '@type': 'PostalAddress', addressLocality: 'Vicente López', addressRegion: 'Buenos Aires', addressCountry: 'AR' },
+  },
+  competitor: [
+    { '@type': 'Person', name: 'Mauro Stendel' },
+    { '@type': 'Person', name: 'Gerónimo «Momo» Benavides' },
+  ],
+  organizer: { '@type': 'Organization', name: 'Paren la Mano' },
+  image: [ogImage],
+  description,
+};
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {SEO_INDEXABLE
+      ? <meta name="robots" content="index, follow" />
+      : <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Mauro Stendel · Párense de Manos IV" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mauro Stendel vs Momo, Párense de Manos IV, 18 de diciembre" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <slot />
+  </body>
+</html>

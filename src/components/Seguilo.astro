@@ -1,0 +1,41 @@
+---
+import { redes } from '../data/site';
+---
+<section class="seguilo" id="seguilo" aria-labelledby="seguilo-titulo" data-seguilo data-capitulo="Seguilo" data-capitulo-n="09">
+  <div class="seguilo__grid contenedor">
+    <div>
+      <p class="capitulo"><span>09</span> Seguilo</p>
+      <h2 id="seguilo-titulo" class="titulo display">Seguilo</h2>
+      <p class="seguilo__bajada">Antes del 18/12, todo pasa en sus redes.</p>
+    </div>
+    <ul class="seguilo__redes">
+      {redes.map((r) => (
+        <li>
+          <a href={r.url} rel="noopener" target="_blank" data-red>
+            <span class="seguilo__red display">{r.red}</span>
+            <span class="seguilo__usuario">{r.usuario}</span>
+            <span class="seguilo__flecha" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .seguilo { padding-block: 104px 96px; border-top: 1px solid #1f1f1f; }
+  .seguilo__grid { display: grid; gap: 48px; }
+  .seguilo__bajada { margin: 12px 0 0; color: var(--gris); }
+  .seguilo__redes { list-style: none; margin: 0; padding: 0; align-self: end; }
+  .seguilo__redes a {
+    display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 14px;
+    padding: 18px 0; border-top: 1px solid var(--gris-oscuro); text-decoration: none; min-height: 44px;
+  }
+  .seguilo__redes li:last-child a { border-bottom: 1px solid var(--gris-oscuro); }
+  .seguilo__red { font-size: clamp(2.4rem, 9vw, 4.4rem); text-transform: uppercase; transition: translate .25s ease, color .25s ease; }
+  .seguilo__usuario { color: var(--gris); }
+  .seguilo__flecha { font-size: 1.4rem; color: var(--rojo); transition: translate .25s ease; }
+  .seguilo__redes a:hover .seguilo__red { color: var(--rojo); translate: 8px 0; }
+  .seguilo__redes a:hover .seguilo__flecha { translate: 6px 0; }
+  @media (min-width: 960px) { .seguilo__grid { grid-template-columns: 1fr 1.2fr; gap: 64px; } }
+</style>
